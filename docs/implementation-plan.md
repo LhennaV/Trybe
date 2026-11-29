@@ -417,8 +417,15 @@ use the app safely.
   - Feed, post detail, profile and its tabs, trade proposals and counters, trade chat,
     conversations, and the messages RLS policy (`rls.viewer_blocked`). Left: search (Phase 6) and
     reviews on a profile.
-- [ ] **[BE]** Admin role and admin-only endpoints
-- [ ] **[BE]** Admin can hide content and suspend accounts (SAFE-05)
+- [x] **[BE]** Admin role and admin-only endpoints
+  - Done 2026-11-29 (migrations 0030 and 0031): `users.is_admin`, granted only with
+    `pnpm admin:grant <handle>` (`scripts/admin.mjs`), never through the API. `isAdmin` on
+    `GET /api/me` shows the admin link. `/api/admin/*` is a 404 for everyone else.
+- [x] **[BE]** Admin can hide content and suspend accounts (SAFE-05)
+  - `POST /api/admin/reports/:id/resolve` with hide, suspend, or dismiss: the three buttons on the
+    report queue. Hide works on posts, reviews, and messages; suspend hides the account, cancels its
+    active trades, and bans its log in; `DELETE /api/admin/users/:handle/suspend` undoes it. Every
+    open report on the same thing closes too. Hidden posts are deleted after 90 days.
 - [x] **[BE]** Account deletion: cancel active trades, delete data (DEL-01, DEL-03)
   - Done 2026-11-29 (migration 0029): `DELETE /api/me` with `{ confirm: "DELETE" }` runs
     `app.account_delete` in one transaction (cancel active trades, delete their chat messages,

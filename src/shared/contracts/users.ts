@@ -122,6 +122,9 @@ export const meSchema = publicProfileSchema.extend({
   emailVerified: z.boolean(),
   messagePermission: messagePermissionSchema,
   otherHobbies: z.array(otherHobbySchema),
+  // Shows the admin page link (SAFE-04). The API checks it again on every
+  // admin call.
+  isAdmin: z.boolean(),
 });
 export type Me = z.infer<typeof meSchema>;
 

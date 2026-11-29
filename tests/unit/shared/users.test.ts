@@ -155,6 +155,7 @@ describe("profile responses", () => {
       emailVerified: false,
       messagePermission: "anyone",
       otherHobbies: [],
+      isAdmin: false,
     };
     expect(meSchema.parse(me)).toEqual(me);
   });

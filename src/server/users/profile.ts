@@ -51,7 +51,7 @@ async function loadTradeStats(userId: string): Promise<TradeStats> {
     db
       .select({ rating: sql<string | null>`avg(${ratings.score})`, count: sql<number>`count(*)::int` })
       .from(ratings)
-      .where(and(eq(ratings.rateeId, userId), isNotNull(ratings.visibleAt))),
+      .where(and(eq(ratings.rateeId, userId), isNotNull(ratings.visibleAt), isNull(ratings.hiddenAt))),
     db
       .select({ count: sql<number>`count(*)::int` })
       .from(trades)
@@ -131,5 +131,6 @@ export async function getMe(user: SessionUser): Promise<Me> {
     email: user.email,
     emailVerified: user.emailVerified,
     messagePermission: row.messagePermission,
+    isAdmin: row.isAdmin,
   };
 }

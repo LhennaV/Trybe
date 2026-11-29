@@ -20,7 +20,9 @@
     "db:studio": "drizzle-kit studio",
     "db:test:start": "node scripts/test-db.mjs start",
     "db:test:reset": "node scripts/test-db.mjs reset",
-    "db:test:stop": "node scripts/test-db.mjs stop"
+    "db:test:stop": "node scripts/test-db.mjs stop",
+    "admin:grant": "node scripts/admin.mjs grant",
+    "admin:revoke": "node scripts/admin.mjs revoke"
   },
   "engines": {
     "node": ">=22.13"

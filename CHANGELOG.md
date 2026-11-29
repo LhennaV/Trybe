@@ -25,6 +25,8 @@ How versions work (details in the README, "Versions and releases"):
   you stop seeing their posts, gear, and messages, neither of you can message
   or trade with the other, and your active trades with them are cancelled.
   Muting just takes their posts out of your feed.
+- Admin tools (`/api/admin`): the report queue, and hide content, suspend
+  accounts, or dismiss a report. Admins are made with `pnpm admin:grant`.
 - Delete your account for good (`DELETE /api/me`): active trades are
   cancelled first, then your profile, posts, gear, photos, messages, and
   conversations are deleted. Trades and ratings stay for the other person as

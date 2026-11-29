@@ -31,7 +31,13 @@ import {
   LOOKING_FOR_MAX,
 } from "@/shared/contracts/items";
 import { NOTIFICATION_TYPES } from "@/shared/contracts/notifications";
-import { REPORT_DETAILS_MAX, REPORT_REASONS, REPORT_TARGETS } from "@/shared/contracts/safety";
+import {
+  REPORT_DETAILS_MAX,
+  REPORT_REASONS,
+  REPORT_RESOLUTIONS,
+  REPORT_STATUSES,
+  REPORT_TARGETS,
+} from "@/shared/contracts/safety";
 import { POST_CAPTION_MAX, POST_PHOTOS_MAX, POST_TITLE_MAX } from "@/shared/contracts/posts";
 import {
   CANCEL_REASONS,
@@ -93,6 +99,9 @@ export const users = pgTable(
     ageConfirmedAt: timestamp("age_confirmed_at", { withTimezone: true }).notNull(),
     termsAcceptedAt: timestamp("terms_accepted_at", { withTimezone: true }).notNull(),
     suspendedAt: timestamp("suspended_at", { withTimezone: true }),
+    // Admins review reports (SAFE-04, SAFE-05). Granted only by
+    // scripts/admin.mjs, never through the API.
+    isAdmin: boolean("is_admin").notNull().default(false),
     ...timestamps(),
   },
   (t) => [
@@ -595,6 +604,8 @@ export const ratings = pgTable(
     tags: text("tags").array().notNull().default(sql`'{}'::text[]`),
     note: text("note"),
     visibleAt: timestamp("visible_at", { withTimezone: true }),
+    // Hidden by an admin after a report (SAFE-05): off profiles and averages.
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     ...timestamps(),
   },
   (t) => [
@@ -643,6 +654,8 @@ export const messages = pgTable(
     offerId: uuid("offer_id").references(() => tradeOffers.id, { onDelete: "cascade" }),
     // CHAT-04: the text seems to ask for a phone number or another app.
     asksForContact: boolean("asks_for_contact").notNull().default(false),
+    // Hidden by an admin after a report (SAFE-05): gone from the chat.
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     ...timestamps(),
   },
   (t) => [
@@ -783,7 +796,6 @@ export const notifications = pgTable(
 // reports, blocks, mutes (SAFE-01 to SAFE-03)
 // ---------------------------------------------------------------------------
 
-export const REPORT_STATUSES = ["open", "resolved", "dismissed"] as const;
 
 // A report on a user, post, trade, review (rating), or message. target_id
 // points at that row; target_user_id is the person reported, for the admin
@@ -803,6 +815,7 @@ export const reports = pgTable(
     status: text("status", { enum: REPORT_STATUSES }).notNull().default("open"),
     resolvedBy: uuid("resolved_by").references(() => users.id, { onDelete: "set null" }),
     resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    resolution: text("resolution", { enum: REPORT_RESOLUTIONS }),
     ...timestamps(),
   },
   (t) => [
@@ -818,6 +831,9 @@ export const reports = pgTable(
     check("ck_reports_target_type", sql`${t.targetType} in (${inList(REPORT_TARGETS)})`),
     check("ck_reports_reason", sql`${t.reason} in (${inList(REPORT_REASONS)})`),
     check("ck_reports_status", sql`${t.status} in (${inList(REPORT_STATUSES)})`),
+    check("ck_reports_resolution", sql`${t.resolution} in (${inList(REPORT_RESOLUTIONS)})`),
+    // "resolved" always says what was done; open and dismissed never do.
+    check("ck_reports_resolution_when_resolved", sql`(${t.status} = 'resolved') = (${t.resolution} is not null)`),
     check("ck_reports_details_length", sql`char_length(${t.details}) <= ${num(REPORT_DETAILS_MAX)}`),
   ],
 ).enableRLS();

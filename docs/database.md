@@ -570,7 +570,7 @@ with SQL does not delete the actual files. ⏳ Built with post photos (Phase 2).
 | Post and item photo files  | Until the post or item is deleted                           | Delete endpoint, orphan cleanup |
 | Photo files of deleted accounts | Deleted with the account                               | The server deletes the files after `app.account_delete`; orphan cleanup catches the rest |
 | Login sessions             | Managed by Supabase Auth                                    | Supabase                    |
-| Posts hidden by moderation | 90 days, then deleted (**Proposed**)                        | Purge job, added in Phase 5 |
+| Posts hidden by moderation | 90 days, then deleted (**Proposed**)                        | `posts_purge_hidden` (daily, migration 0031) |
 | Read notifications         | 90 days                                                     | `notifications_purge`       |
 | Messages                   | Until either user deletes their account (**Proposed**)      | `app.account_delete`        |
 | Ratings                    | Kept, author shown as "Deleted user" after account deletion | `app.account_delete`        |
