@@ -36,6 +36,27 @@ export async function uploadPhoto(path: string, data: Buffer) {
   return publicPhotoUrl(path);
 }
 
+// Every file a person uploaded: users/<id>/ (avatars) and users/<id>/photos/
+// (post and item photos). For account deletion. Best effort, like below.
+export async function deleteUserFiles(userId: string) {
+  const bucket = createAdminClient().storage.from(PHOTO_BUCKET);
+  try {
+    for (const folder of [`users/${userId}`, `users/${userId}/photos`]) {
+      // list() returns at most `limit` entries, so keep going until empty.
+      for (let round = 0; round < 50; round++) {
+        const { data, error } = await bucket.list(folder, { limit: 1000 });
+        if (error) throw error;
+        const files = (data ?? []).filter((entry) => entry.id !== null).map((entry) => `${folder}/${entry.name}`);
+        if (files.length === 0) break;
+        const removed = await bucket.remove(files);
+        if (removed.error) throw removed.error;
+      }
+    }
+  } catch (error) {
+    console.error("Couldn't delete a deleted account's files", userId, error);
+  }
+}
+
 // Best effort: a leftover file is harmless (the orphan cleanup job in
 // docs/database.md section 8 removes it later), so this never throws.
 export async function deletePhotos(paths: string[]) {

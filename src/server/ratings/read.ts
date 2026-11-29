@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, isNotNull, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, isNotNull, isNull, sql, type SQL } from "drizzle-orm";
 import type { Page, PageQuery } from "@/shared/contracts/common";
 import type { RatingTag, Review } from "@/shared/contracts/trades";
 import { getDb } from "@/server/db";
@@ -11,7 +11,8 @@ import { toUserSummary } from "@/server/users/summary";
 // person received, newest shown first. Hidden ratings (RATE-02) never appear.
 export async function listUserReviews(userId: string, query: PageQuery): Promise<Page<Review>> {
   const cursor = decodeCursor(query.cursor);
-  const conditions: SQL[] = [eq(ratings.rateeId, userId), isNotNull(ratings.visibleAt)];
+  // Shown ratings only, minus any an admin hid (SAFE-05).
+  const conditions: SQL[] = [eq(ratings.rateeId, userId), isNotNull(ratings.visibleAt), isNull(ratings.hiddenAt)];
   if (cursor) {
     conditions.push(sql`(${ratings.visibleAt}, ${ratings.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`);
   }

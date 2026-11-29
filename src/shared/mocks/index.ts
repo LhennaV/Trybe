@@ -85,6 +85,7 @@ export const MOCK_ME: Me = {
   emailVerified: true,
   messagePermission: "anyone",
   otherHobbies: [{ name: "Leathercraft", level: "trying" }],
+  isAdmin: false,
 };
 
 // ---------------------------------------------------------------------------

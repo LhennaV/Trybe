@@ -17,6 +17,7 @@ const ROW = {
   ageConfirmedAt: new Date("2026-11-01T00:00:00Z"),
   termsAcceptedAt: new Date("2026-11-01T00:00:00Z"),
   suspendedAt: null,
+  isAdmin: false,
   createdAt: new Date("2026-11-01T00:00:00Z"),
   updatedAt: new Date("2026-11-01T00:00:00Z"),
 };

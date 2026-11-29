@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, isNull, sql, type SQL } from "drizzle-orm";
 import type { Page, PageQuery } from "@/shared/contracts/common";
 import type { Message, SendMessage } from "@/shared/contracts/trades";
 import type { SessionUser } from "@/server/auth/session";
@@ -86,7 +86,8 @@ export async function pageOfMessages(thread: SQL, viewerId: string, query: PageQ
   const db = getDb();
   const cursor = decodeCursor(query.cursor);
   // SAFE-02: someone who blocked a person doesn't see their messages.
-  const conditions: SQL[] = [thread, notBlockedBy(viewerId, messages.senderId)];
+  // Hidden by an admin (SAFE-05): gone for everyone.
+  const conditions: SQL[] = [thread, notBlockedBy(viewerId, messages.senderId), isNull(messages.hiddenAt)];
   if (cursor) {
     conditions.push(sql`(${messages.createdAt}, ${messages.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`);
   }

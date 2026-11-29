@@ -79,6 +79,14 @@ export const profileViewSchema = publicProfileSchema.extend({
 });
 export type ProfileView = z.infer<typeof profileViewSchema>;
 
+// DELETE /api/me (DEL-01, DEL-03). The word typed on the confirmation screen,
+// so nothing deletes an account by accident.
+export const DELETE_ACCOUNT_WORD = "DELETE";
+export const deleteAccountSchema = z.strictObject({
+  confirm: z.literal(DELETE_ACCOUNT_WORD, `Type ${DELETE_ACCOUNT_WORD} to confirm.`),
+});
+export type DeleteAccount = z.infer<typeof deleteAccountSchema>;
+
 // The short version of a person, shown on post cards, items, and trades.
 export const userSummarySchema = publicProfileSchema.pick({
   id: true,
@@ -114,6 +122,9 @@ export const meSchema = publicProfileSchema.extend({
   emailVerified: z.boolean(),
   messagePermission: messagePermissionSchema,
   otherHobbies: z.array(otherHobbySchema),
+  // Shows the admin page link (SAFE-04). The API checks it again on every
+  // admin call.
+  isAdmin: z.boolean(),
 });
 export type Me = z.infer<typeof meSchema>;
 

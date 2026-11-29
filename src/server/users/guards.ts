@@ -24,3 +24,16 @@ export async function requireActiveUser(request: Request): Promise<SessionUser> 
 
   return user;
 }
+
+// For /api/admin/* (SAFE-04, SAFE-05): an active admin. Everyone else gets a
+// plain 404, so the admin endpoints don't advertise themselves.
+export async function requireAdmin(request: Request): Promise<SessionUser> {
+  const user = await requireUser(request);
+  const [row] = await getDb()
+    .select({ isAdmin: users.isAdmin, suspendedAt: users.suspendedAt })
+    .from(users)
+    .where(eq(users.id, user.id))
+    .limit(1);
+  if (!row?.isAdmin || row.suspendedAt) throw new AppError("NOT_FOUND");
+  return user;
+}

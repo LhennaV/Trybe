@@ -54,3 +54,42 @@ export const blockedUserSchema = z.object({
 export type BlockedUser = z.infer<typeof blockedUserSchema>;
 
 export const blocksQuerySchema = pageQuerySchema;
+
+// ---------------------------------------------------------------------------
+// Admin (SAFE-04, SAFE-05). Only for accounts with isAdmin on GET /api/me;
+// to everyone else these endpoints don't exist (404).
+// ---------------------------------------------------------------------------
+
+export const REPORT_STATUSES = ["open", "resolved", "dismissed"] as const;
+export const reportStatusSchema = z.enum(REPORT_STATUSES);
+// What was done about a resolved report.
+export const REPORT_RESOLUTIONS = ["hidden", "suspended"] as const;
+
+// The three buttons on the admin queue.
+export const REPORT_ACTIONS = ["hide", "suspend", "dismiss"] as const;
+export const resolveReportSchema = z.strictObject({ action: z.enum(REPORT_ACTIONS) });
+export type ResolveReport = z.infer<typeof resolveReportSchema>;
+
+// GET /api/admin/reports?status=open&cursor=. Open ones oldest first (fair
+// queue); resolved and dismissed ones newest first.
+export const adminReportsQuerySchema = pageQuerySchema.extend({
+  status: reportStatusSchema.default("open"),
+});
+export type AdminReportsQuery = z.infer<typeof adminReportsQuerySchema>;
+
+export const adminReportSchema = z.object({
+  id: z.uuid(),
+  targetType: reportTargetSchema,
+  targetId: z.uuid(),
+  reason: reportReasonSchema,
+  details: z.string().nullable(),
+  // null after an account is deleted.
+  reporter: userSummarySchema.nullable(),
+  reportedUser: userSummarySchema.nullable(),
+  status: reportStatusSchema,
+  resolution: z.enum(REPORT_RESOLUTIONS).nullable(),
+  // How many open reports point at the same thing, this one included.
+  openOnTarget: z.number().int().min(0),
+  createdAt: z.iso.datetime({ offset: true }),
+});
+export type AdminReport = z.infer<typeof adminReportSchema>;

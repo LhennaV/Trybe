@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, inArray, ne, or, sql, type SQL } from "drizzle-orm";
+import { and, desc, eq, inArray, isNull, ne, or, sql, type SQL } from "drizzle-orm";
 import type { Page, PageQuery } from "@/shared/contracts/common";
 import type {
   Conversation,
@@ -132,7 +132,7 @@ async function toConversations(rows: ConversationRow[], viewerId: string): Promi
     db
       .selectDistinctOn([messages.conversationId])
       .from(messages)
-      .where(inArray(messages.conversationId, ids))
+      .where(and(inArray(messages.conversationId, ids), isNull(messages.hiddenAt)))
       .orderBy(messages.conversationId, desc(messages.createdAt), desc(messages.id)),
   ]);
   const personById = new Map(people.map((p) => [p.id, p]));

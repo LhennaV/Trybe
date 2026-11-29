@@ -491,7 +491,7 @@ GET    /api/users/:handle/items?cursor=      profile gear tab: up for trade and 
 GET    /api/users/:handle/reviews?cursor=   reviews tab: shown ratings only (RATE-02), newest first
 GET    /api/me
 PATCH  /api/me
-DELETE /api/me
+DELETE /api/me                          { confirm: "DELETE" }; deletes the account for good (DEL-01, DEL-03)
 
 Trades
 POST   /api/trades                   propose; the other person owns wantItemIds. Returns the trade (201)
@@ -515,11 +515,17 @@ GET    /api/trades/:id/messages?cursor=
 POST   /api/trades/:id/messages
 
 Safety
-POST   /api/reports
-POST   /api/blocks
-DELETE /api/blocks/:userId
-POST   /api/mutes
-DELETE /api/mutes/:userId
+POST   /api/reports                        report a user, post, trade, review, or message; alsoBlock
+POST   /api/users/:handle/block            one way and silent; cancels your active trades with them
+DELETE /api/users/:handle/block
+POST   /api/users/:handle/mute             their posts leave your feed
+DELETE /api/users/:handle/mute
+GET    /api/me/blocks?cursor=
+
+Admin (404 for anyone who isn't an admin; admins are made with pnpm admin:grant)
+GET    /api/admin/reports?status=open&cursor=  the report queue, open ones oldest first
+POST   /api/admin/reports/:id/resolve      { action: hide | suspend | dismiss }; closes every open report on the same thing
+DELETE /api/admin/users/:handle/suspend    lift a suspension
 
 Other
 GET    /api/hobbies
