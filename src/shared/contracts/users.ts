@@ -69,6 +69,16 @@ export const publicProfileSchema = z.object({
 });
 export type PublicProfile = z.infer<typeof publicProfileSchema>;
 
+// GET /api/users/:handle: the public profile plus the viewer's own block and
+// mute (SAFE-02, SAFE-03; both false when logged out). When blockedByMe is
+// true the photo, bio, and hobbies come back empty: the app shows "You
+// blocked @handle" and an Unblock button instead.
+export const profileViewSchema = publicProfileSchema.extend({
+  blockedByMe: z.boolean(),
+  mutedByMe: z.boolean(),
+});
+export type ProfileView = z.infer<typeof profileViewSchema>;
+
 // The short version of a person, shown on post cards, items, and trades.
 export const userSummarySchema = publicProfileSchema.pick({
   id: true,

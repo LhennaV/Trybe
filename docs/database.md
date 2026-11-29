@@ -575,7 +575,7 @@ with SQL does not delete the actual files. ⏳ Built with post photos (Phase 2).
 | Messages                   | Until either user deletes their account (**Proposed**)      | `app.account_delete`        |
 | Ratings                    | Kept, author shown as "Deleted user" after account deletion | `app.account_delete`        |
 | Trades and offers          | Kept for the other person; the deleted person shows as "Deleted user" (2026-11-17) | `on delete set null`, `app.account_delete` cancels active ones first |
-| Reports                    | 1 year after resolution (**Proposed**)                      | Purge job, added in Phase 5 |
+| Reports                    | 1 year after resolution (**Proposed**)                      | `reports_purge` (daily, migration 0028) |
 | Audit log                  | 1 year                                                      | `audit_log_purge`           |
 | Backups                    | Supabase Pro retention                                      | Supabase                    |
 
@@ -592,7 +592,8 @@ These periods must match the privacy policy. Change both together.
   policies run as the signed-in user and can't read `trades` or use `app`. The
   block check joins it in Phase 5. Since migration 0023 the policy is
   `messages_select_members`: trade messages through `rls.is_trade_member()`,
-  conversation messages through `rls.is_conversation_member()`.
+  conversation messages through `rls.is_conversation_member()`. Since 0028 it also
+  hides messages from someone the reader blocked (`rls.viewer_blocked()`).
 - No table has insert, update, or delete policies for `anon` or
   `authenticated`. All writes go through the API.
 

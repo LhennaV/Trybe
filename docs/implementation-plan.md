@@ -217,9 +217,8 @@ Goal: users can add gear, post what they made, and browse a feed.
 - [x] **[BE]** `GET /api/users/:handle/posts` and the person's gear up for trade, for the profile tabs (PROF-03)
   - Done 2026-11-17: `/api/users/:handle/posts` and `/api/users/:handle/items` (up for trade and
     available only). Tests run and passed by Tristan.
-- [ ] **[BE]** Hide blocked and muted users' posts in the feed (ready for Phase 5 tables)
-  - Waits for the blocks and mutes tables (Phase 5). Add the filter to `listFeed` in
-    `src/server/posts/read.ts`, next to the hidden and suspended checks.
+- [x] **[BE]** Hide blocked and muted users' posts in the feed (ready for Phase 5 tables)
+  - Done 2026-11-29 with the Phase 5 blocks and mutes (`notBlockedOrMutedBy` in `listFeed`).
 - [x] **[FE]** New post step 1: pick up to 6 photos, camera
   - UI done. Left: shrink with `resizeForUpload()` and upload to `POST /api/photos`.
 - [x] **[FE]** New post step 2: title, caption, hobby, tools used
@@ -408,8 +407,16 @@ use the app safely.
 
 ### Tasks
 
-- [ ] **[BE]** reports, blocks, mutes tables and endpoints (SAFE-01, SAFE-02, SAFE-03)
-- [ ] **[BE]** Apply blocks everywhere: feed, search, profiles, chat, trades
+- [x] **[BE]** reports, blocks, mutes tables and endpoints (SAFE-01, SAFE-02, SAFE-03)
+  - Done 2026-11-29 (migrations 0027 and 0028; behavior decided with Tristan, TRD section 21):
+    `POST /api/reports` (with `alsoBlock`), `POST`/`DELETE /api/users/:handle/block` and `/mute`,
+    `GET /api/me/blocks`. Blocking is one way and silent and cancels active trades between the two
+    (`app.user_block`). "Didn't show up" cancels now file a report. Contract:
+    `src/shared/contracts/safety.ts`; `GET /api/users/:handle` adds `blockedByMe` and `mutedByMe`.
+- [x] **[BE]** Apply blocks everywhere: feed, search, profiles, chat, trades
+  - Feed, post detail, profile and its tabs, trade proposals and counters, trade chat,
+    conversations, and the messages RLS policy (`rls.viewer_blocked`). Left: search (Phase 6) and
+    reviews on a profile.
 - [ ] **[BE]** Admin role and admin-only endpoints
 - [ ] **[BE]** Admin can hide content and suspend accounts (SAFE-05)
 - [ ] **[BE]** Account deletion: cancel active trades, delete data (DEL-01, DEL-03)

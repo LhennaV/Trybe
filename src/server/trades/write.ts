@@ -1,8 +1,11 @@
 import "server-only";
-import { sql, type SQL } from "drizzle-orm";
+import { eq, inArray, sql, type SQL } from "drizzle-orm";
 import type { CancelTrade, CounterOffer, OfferTerms, ProposeTrade, SubmitRating } from "@/shared/contracts/trades";
 import type { SessionUser } from "@/server/auth/session";
+import { items, trades } from "@/server/db/schema";
 import { withActor, type Tx } from "@/server/db/withActor";
+import { assertCanContact } from "@/server/safety/blocks";
+import { fileReport } from "@/server/safety/reports";
 import { toTradeError } from "@/server/trades/dbErrors";
 
 // Trade actions (TRD sections 8.6 and 11). Each one calls its database
@@ -45,6 +48,14 @@ async function run<T>(actorId: string, fn: (tx: Tx) => Promise<T>): Promise<T> {
 // POST /api/trades (TRD-01, TRD-02, TRD-09). Returns the new trade's id.
 export async function proposeTrade(user: SessionUser, input: ProposeTrade): Promise<string> {
   return run(user.id, async (tx) => {
+    // SAFE-02: no trading across a block, either way. The owner of the wanted
+    // items is the other person; the function checks the rest.
+    const [owner] = await tx
+      .select({ id: items.ownerId })
+      .from(items)
+      .where(inArray(items.id, input.wantItemIds))
+      .limit(1);
+    if (owner && owner.id !== user.id) await assertCanContact(tx, user.id, owner.id);
     const [row] = await tx.execute<{ id: string }>(sql`select app.trade_propose(${user.id}, ${offerArgs(input)}) as id`);
     return row.id;
   });
@@ -53,6 +64,7 @@ export async function proposeTrade(user: SessionUser, input: ProposeTrade): Prom
 // POST /api/trades/:id/counter (TRD-03). Returns the new offer's id.
 export async function counterTrade(user: SessionUser, tradeId: string, input: CounterOffer): Promise<string> {
   return run(user.id, async (tx) => {
+    await assertCanContact(tx, user.id, await otherMember(tx, tradeId, user.id));
     const [row] = await tx.execute<{ id: string }>(
       sql`select app.trade_counter(${tradeId}, ${user.id}, ${offerArgs(input)}) as id`,
     );
@@ -87,8 +99,24 @@ export async function rateTrade(user: SessionUser, tradeId: string, input: Submi
   );
 }
 
-// POST /api/trades/:id/cancel (TRD-08, MEET-06). The note is for the no-show
-// report, which comes with the reports table in Phase 5.
+// POST /api/trades/:id/cancel (TRD-08, MEET-06). "They didn't show up"
+// (no_show) also files a report on the trade, with the note, in the same
+// transaction.
 export async function cancelTrade(user: SessionUser, tradeId: string, input: CancelTrade): Promise<void> {
-  await run(user.id, (tx) => tx.execute(sql`select app.trade_cancel(${tradeId}, ${user.id}, ${input.reason})`));
+  await run(user.id, async (tx) => {
+    await tx.execute(sql`select app.trade_cancel(${tradeId}, ${user.id}, ${input.reason})`);
+    if (input.reason === "no_show") {
+      await fileReport(tx, user.id, { targetType: "trade", targetId: tradeId, reason: "no_show", details: input.note });
+    }
+  });
+}
+
+// The other person in a trade when the user is in it. Otherwise null, and
+// the database function gives the precise error.
+async function otherMember(tx: Tx, tradeId: string, userId: string): Promise<string | null> {
+  const [trade] = await tx.select().from(trades).where(eq(trades.id, tradeId)).limit(1);
+  if (!trade) return null;
+  if (trade.initiatorId === userId) return trade.recipientId;
+  if (trade.recipientId === userId) return trade.initiatorId;
+  return null;
 }

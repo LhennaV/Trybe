@@ -1,9 +1,9 @@
 import "server-only";
 import { and, asc, eq, isNotNull, isNull, or, sql } from "drizzle-orm";
-import { handleSchema, type Me, type PublicProfile, type UserHobby } from "@/shared/contracts/users";
+import { handleSchema, type Me, type ProfileView, type PublicProfile, type UserHobby } from "@/shared/contracts/users";
 import type { SessionUser } from "@/server/auth/session";
 import { getDb } from "@/server/db";
-import { hobbies, hobbyRequests, ratings, trades, userHobbies, users } from "@/server/db/schema";
+import { blocks, hobbies, hobbyRequests, mutes, ratings, trades, userHobbies, users } from "@/server/db/schema";
 import { AppError } from "@/server/errors";
 import { isNewTrader } from "@/server/users/newTrader";
 
@@ -90,8 +90,28 @@ export async function findVisibleUserId(rawHandle: string): Promise<string> {
 }
 
 // GET /api/users/:handle. Suspended accounts are hidden.
-export async function getPublicProfile(rawHandle: string): Promise<PublicProfile> {
-  return buildProfile(await findVisibleUser(rawHandle));
+export async function getPublicProfile(rawHandle: string, viewerId: string | null = null): Promise<ProfileView> {
+  const row = await findVisibleUser(rawHandle);
+  const db = getDb();
+  const [[block], [mute]] = viewerId
+    ? await Promise.all([
+        db
+          .select({ id: blocks.id })
+          .from(blocks)
+          .where(and(eq(blocks.blockerId, viewerId), eq(blocks.blockedId, row.id)))
+          .limit(1),
+        db
+          .select({ id: mutes.id })
+          .from(mutes)
+          .where(and(eq(mutes.muterId, viewerId), eq(mutes.mutedId, row.id)))
+          .limit(1),
+      ])
+    : [[], []];
+
+  const profile: PublicProfile = await buildProfile(row);
+  // SAFE-02: the blocker sees who it is and an Unblock button, nothing else.
+  if (block) return { ...profile, photoUrl: null, bio: null, hobbies: [], blockedByMe: true, mutedByMe: Boolean(mute) };
+  return { ...profile, blockedByMe: false, mutedByMe: Boolean(mute) };
 }
 
 // GET /api/me. Email and verification come from the session (Supabase Auth).

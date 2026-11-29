@@ -6,6 +6,7 @@ import { getDb } from "@/server/db";
 import { categories, itemPhotos, items, photos } from "@/server/db/schema";
 import { decodeCursor, encodeCursor } from "@/server/http/cursor";
 import { toPhoto } from "@/server/photos/photos";
+import { notBlockedBy } from "@/server/safety/blocks";
 
 // Loads full items (category and photos) in the order of `ids`.
 export async function loadItems(ids: string[]): Promise<Item[]> {
@@ -57,8 +58,21 @@ export async function listMyItems(ownerId: string, query: MyItemsQuery): Promise
 // GET /api/users/:handle/items (PROF-03). The profile's gear tab: only what
 // someone can actually get, so up for trade and available. Gear that isn't
 // up for trade, or is reserved or traded, stays private to its owner.
-export async function listUserTradeItems(ownerId: string, query: PageQuery): Promise<Page<Item>> {
-  return pageOfItems([eq(items.ownerId, ownerId), eq(items.upForTrade, true), eq(items.status, "available")], query);
+// Empty for someone the viewer blocked (SAFE-02).
+export async function listUserTradeItems(
+  ownerId: string,
+  query: PageQuery,
+  viewerId: string | null = null,
+): Promise<Page<Item>> {
+  return pageOfItems(
+    [
+      eq(items.ownerId, ownerId),
+      eq(items.upForTrade, true),
+      eq(items.status, "available"),
+      notBlockedBy(viewerId, items.ownerId),
+    ],
+    query,
+  );
 }
 
 async function pageOfItems(filters: SQL[], query: PageQuery): Promise<Page<Item>> {
