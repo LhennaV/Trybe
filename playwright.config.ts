@@ -17,6 +17,7 @@ const appEnv = Object.fromEntries(
     "SUPABASE_SERVICE_ROLE_KEY",
     "DATABASE_URL",
     "DIRECT_DATABASE_URL",
+    "RATE_LIMITS",
   ].map((key) => [key, process.env[key] ?? ""]),
 );
 // Its own build folder, so a running `pnpm dev` (which uses .next) is never touched.

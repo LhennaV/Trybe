@@ -512,9 +512,10 @@ lowest.
 | ------------------------ | --------------------- | ------------------------------------------------------------------------------------------------- | ---------------- |
 | `ratings_reveal`         | `0 * * * *` (hourly)  | Sets `visible_at` on ratings where both sides rated or 7 days passed (RATE-02)                    | ✅ 0014          |
 | `trades_expire_meetups` ✅ 0025 | `0 19 * * *` (daily)  | Cancels accepted trades 72 hours after `meetup_at` with no completion, frees items, notifies both | ⏳ Phase 4       |
-| `users_purge_unverified` | `15 19 * * *` (daily) | Deletes accounts never verified after 7 days, and their photos                                    | ⏳ before launch |
+| `users_purge_unverified` ✅ 0026 | `15 19 * * *` (daily) | Deletes accounts never verified after 7 days, and their photos                                    | ⏳ before launch |
 | `notifications_purge` ✅ 0025 | `30 19 * * *` (daily) | Deletes read notifications older than 90 days                                                     | ⏳ Phase 4       |
-| `audit_log_purge`        | `0 20 * * 0` (weekly) | Deletes audit rows older than 1 year                                                              | ⏳ before launch |
+| `audit_log_purge` ✅ 0026 | `0 20 * * 0` (weekly) |
+| `rate_limits_purge` ✅ 0026 | `45 * * * *` (hourly) | Drops rate limit windows older than 2 days | Deletes audit rows older than 1 year                                                              | ⏳ before launch |
 
 **Jobs running (2026-11-24):** `ratings_reveal` (migration 0014, which also turned on
 pg_cron), `trades_expire_meetups` and `notifications_purge` (migration 0025). Earlier note:

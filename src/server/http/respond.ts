@@ -1,6 +1,7 @@
 import "server-only";
 import * as Sentry from "@sentry/nextjs";
 import { unstable_rethrow } from "next/navigation";
+import { connection } from "next/server";
 import { z } from "zod";
 import {
   ERROR_MESSAGES,
@@ -12,6 +13,7 @@ import {
 } from "@/shared/contracts/common";
 import { findPgError } from "@/server/db/pgError";
 import { AppError } from "@/server/errors";
+import { checkRateLimit, RateLimitError } from "@/server/http/rateLimit";
 
 export function ok<T>(data: T, status = 200) {
   return Response.json({ data } satisfies ApiSuccess<T>, { status });
@@ -33,6 +35,11 @@ function zodFields(error: z.ZodError) {
 
 // Maps anything thrown by server code to the standard error response.
 export function toErrorResponse(error: unknown): Response {
+  if (error instanceof RateLimitError) {
+    const response = fail(error.code, error.message);
+    response.headers.set("Retry-After", String(error.retryAfterSeconds));
+    return response;
+  }
   if (error instanceof AppError) return fail(error.code, error.message, error.fields);
 
   if (error instanceof z.ZodError) return fail("VALIDATION_FAILED", undefined, zodFields(error));
@@ -54,9 +61,14 @@ export function toErrorResponse(error: unknown): Response {
 
 // Wraps a route handler so anything it throws becomes a standard error response.
 //   export const POST = handleRoute(async (request, ctx: RouteContext<"/api/trades/[id]/accept">) => ...)
+// Every route is rate limited here first (TRD section 14). connection() comes
+// before the limit check so a build never prerenders a route (and so never
+// touches the database at build time).
 export function handleRoute<Ctx = unknown>(handler: (request: Request, ctx: Ctx) => Promise<Response>) {
   return async (request: Request, ctx: Ctx): Promise<Response> => {
     try {
+      await connection();
+      await checkRateLimit(request);
       return await handler(request, ctx);
     } catch (error) {
       // Let Next's own control-flow errors through (redirect, notFound, and the

@@ -12,6 +12,14 @@ How versions work (details in the README, "Versions and releases"):
 
 ## [Unreleased]
 
+### Added
+
+- Rate limits on every API route, tighter for log in, sign up, posts, trade
+  proposals, messages, and reports. Too many requests get a friendly 429 with
+  a "try again in" time.
+- Clean up: accounts never verified are deleted after 7 days, and audit
+  history after a year.
+
 ## [0.5.0] - 2026-11-24
 
 ### Added

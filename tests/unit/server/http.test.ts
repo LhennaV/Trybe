@@ -2,7 +2,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { z } from "zod";
 import { AppError } from "@/server/errors";
 import { parseBody, parseQuery } from "@/server/http/parse";
+import { RateLimitError } from "@/server/http/rateLimit";
 import { fail, handleRoute, ok, toErrorResponse } from "@/server/http/respond";
+
+// handleRoute calls connection() and the rate limiter first. Outside a real
+// request both are no-ops here; the rate limiter has its own integration test.
+vi.mock("next/server", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("next/server")>()),
+  connection: async () => {},
+}));
+vi.mock("@/server/http/rateLimit", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/server/http/rateLimit")>()),
+  checkRateLimit: async () => {},
+}));
 
 // Builds an error shaped like a postgres-js PostgresError.
 function pgError(code: string, message: string) {
@@ -36,6 +48,14 @@ describe("toErrorResponse", () => {
     const { status, body } = await read(toErrorResponse(new AppError("EMAIL_NOT_VERIFIED", "Verify first.")));
     expect(status).toBe(403);
     expect(body).toEqual({ error: { code: "EMAIL_NOT_VERIFIED", message: "Verify first." } });
+  });
+
+  it("answers a rate limit with 429 and Retry-After", async () => {
+    const response = toErrorResponse(new RateLimitError(42));
+    expect(response.headers.get("Retry-After")).toBe("42");
+    const { status, body } = await read(response);
+    expect(status).toBe(429);
+    expect(body.error.code).toBe("RATE_LIMITED");
   });
 
   it("maps a ZodError to VALIDATION_FAILED with field errors", async () => {

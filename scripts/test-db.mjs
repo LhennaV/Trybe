@@ -49,6 +49,9 @@ function writeEnv(s) {
     DIRECT_DATABASE_URL: s.DB_URL,
     MAILPIT_URL: s.MAILPIT_URL ?? s.INBUCKET_URL,
     TEST_APP_URL: APP_URL,
+    // Rate limits off for tests, E2E, and performance runs (src/server/http/rateLimit.ts).
+    // The rate limit test turns them on for itself.
+    RATE_LIMITS: "off",
   };
   const body = Object.entries(env)
     .map(([key, value]) => `${key}=${value}`)
