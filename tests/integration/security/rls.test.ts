@@ -27,6 +27,9 @@ const TABLES = [
   "meetup_spots",
   "conversations",
   "notifications",
+  "reports",
+  "blocks",
+  "mutes",
 ] as const;
 const created: string[] = [];
 let signedIn: ReturnType<typeof anonClient>;

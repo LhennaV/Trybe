@@ -31,6 +31,7 @@ import {
   LOOKING_FOR_MAX,
 } from "@/shared/contracts/items";
 import { NOTIFICATION_TYPES } from "@/shared/contracts/notifications";
+import { REPORT_DETAILS_MAX, REPORT_REASONS, REPORT_TARGETS } from "@/shared/contracts/safety";
 import { POST_CAPTION_MAX, POST_PHOTOS_MAX, POST_TITLE_MAX } from "@/shared/contracts/posts";
 import {
   CANCEL_REASONS,
@@ -775,5 +776,90 @@ export const notifications = pgTable(
     index("idx_notifications_trade_id").on(t.tradeId),
     index("idx_notifications_conversation_id").on(t.conversationId),
     check("ck_notifications_type", sql`${t.type} in (${inList(NOTIFICATION_TYPES)})`),
+  ],
+).enableRLS();
+
+// ---------------------------------------------------------------------------
+// reports, blocks, mutes (SAFE-01 to SAFE-03)
+// ---------------------------------------------------------------------------
+
+export const REPORT_STATUSES = ["open", "resolved", "dismissed"] as const;
+
+// A report on a user, post, trade, review (rating), or message. target_id
+// points at that row; target_user_id is the person reported, for the admin
+// queue. Never shown publicly, and no report count is public (PROF-07).
+// Kept 1 year after resolution (docs/database.md section 9).
+export const reports = pgTable(
+  "reports",
+  {
+    id: id(),
+    // Kept when the reporter deletes their account.
+    reporterId: uuid("reporter_id").references(() => users.id, { onDelete: "set null" }),
+    targetType: text("target_type", { enum: REPORT_TARGETS }).notNull(),
+    targetId: uuid("target_id").notNull(),
+    targetUserId: uuid("target_user_id").references(() => users.id, { onDelete: "set null" }),
+    reason: text("reason", { enum: REPORT_REASONS }).notNull(),
+    details: text("details"),
+    status: text("status", { enum: REPORT_STATUSES }).notNull().default("open"),
+    resolvedBy: uuid("resolved_by").references(() => users.id, { onDelete: "set null" }),
+    resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+    ...timestamps(),
+  },
+  (t) => [
+    // The admin queue: open reports, oldest first.
+    index("idx_reports_status_created_at").on(t.status, t.createdAt),
+    // One open report per person per thing.
+    uniqueIndex("uq_reports_open_reporter_target")
+      .on(t.reporterId, t.targetType, t.targetId)
+      .where(sql`${t.status} = 'open'`),
+    index("idx_reports_reporter_id").on(t.reporterId),
+    index("idx_reports_target_user_id").on(t.targetUserId),
+    index("idx_reports_resolved_by").on(t.resolvedBy),
+    check("ck_reports_target_type", sql`${t.targetType} in (${inList(REPORT_TARGETS)})`),
+    check("ck_reports_reason", sql`${t.reason} in (${inList(REPORT_REASONS)})`),
+    check("ck_reports_status", sql`${t.status} in (${inList(REPORT_STATUSES)})`),
+    check("ck_reports_details_length", sql`char_length(${t.details}) <= ${num(REPORT_DETAILS_MAX)}`),
+  ],
+).enableRLS();
+
+// A blocks B (one way, silent; see src/shared/contracts/safety.ts).
+export const blocks = pgTable(
+  "blocks",
+  {
+    id: id(),
+    blockerId: uuid("blocker_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    blockedId: uuid("blocked_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    ...timestamps(),
+  },
+  (t) => [
+    // One per pair, and the blocker's list.
+    uniqueIndex("uq_blocks_blocker_id_blocked_id").on(t.blockerId, t.blockedId),
+    // "Did this person block me?", and the blocked_id key.
+    index("idx_blocks_blocked_id").on(t.blockedId),
+    check("ck_blocks_not_self", sql`${t.blockerId} <> ${t.blockedId}`),
+  ],
+).enableRLS();
+
+// A mutes B: B's posts leave A's feed. Nothing else changes.
+export const mutes = pgTable(
+  "mutes",
+  {
+    id: id(),
+    muterId: uuid("muter_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    mutedId: uuid("muted_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    ...timestamps(),
+  },
+  (t) => [
+    uniqueIndex("uq_mutes_muter_id_muted_id").on(t.muterId, t.mutedId),
+    index("idx_mutes_muted_id").on(t.mutedId),
+    check("ck_mutes_not_self", sql`${t.muterId} <> ${t.mutedId}`),
   ],
 ).enableRLS();

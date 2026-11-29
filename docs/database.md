@@ -512,9 +512,10 @@ lowest.
 | ------------------------ | --------------------- | ------------------------------------------------------------------------------------------------- | ---------------- |
 | `ratings_reveal`         | `0 * * * *` (hourly)  | Sets `visible_at` on ratings where both sides rated or 7 days passed (RATE-02)                    | ✅ 0014          |
 | `trades_expire_meetups` ✅ 0025 | `0 19 * * *` (daily)  | Cancels accepted trades 72 hours after `meetup_at` with no completion, frees items, notifies both | ⏳ Phase 4       |
-| `users_purge_unverified` | `15 19 * * *` (daily) | Deletes accounts never verified after 7 days, and their photos                                    | ⏳ before launch |
+| `users_purge_unverified` ✅ 0026 | `15 19 * * *` (daily) | Deletes accounts never verified after 7 days, and their photos                                    | ⏳ before launch |
 | `notifications_purge` ✅ 0025 | `30 19 * * *` (daily) | Deletes read notifications older than 90 days                                                     | ⏳ Phase 4       |
-| `audit_log_purge`        | `0 20 * * 0` (weekly) | Deletes audit rows older than 1 year                                                              | ⏳ before launch |
+| `audit_log_purge` ✅ 0026 | `0 20 * * 0` (weekly) |
+| `rate_limits_purge` ✅ 0026 | `45 * * * *` (hourly) | Drops rate limit windows older than 2 days | Deletes audit rows older than 1 year                                                              | ⏳ before launch |
 
 **Jobs running (2026-11-24):** `ratings_reveal` (migration 0014, which also turned on
 pg_cron), `trades_expire_meetups` and `notifications_purge` (migration 0025). Earlier note:
@@ -574,7 +575,7 @@ with SQL does not delete the actual files. ⏳ Built with post photos (Phase 2).
 | Messages                   | Until either user deletes their account (**Proposed**)      | `app.account_delete`        |
 | Ratings                    | Kept, author shown as "Deleted user" after account deletion | `app.account_delete`        |
 | Trades and offers          | Kept for the other person; the deleted person shows as "Deleted user" (2026-11-17) | `on delete set null`, `app.account_delete` cancels active ones first |
-| Reports                    | 1 year after resolution (**Proposed**)                      | Purge job, added in Phase 5 |
+| Reports                    | 1 year after resolution (**Proposed**)                      | `reports_purge` (daily, migration 0028) |
 | Audit log                  | 1 year                                                      | `audit_log_purge`           |
 | Backups                    | Supabase Pro retention                                      | Supabase                    |
 
@@ -591,7 +592,8 @@ These periods must match the privacy policy. Change both together.
   policies run as the signed-in user and can't read `trades` or use `app`. The
   block check joins it in Phase 5. Since migration 0023 the policy is
   `messages_select_members`: trade messages through `rls.is_trade_member()`,
-  conversation messages through `rls.is_conversation_member()`.
+  conversation messages through `rls.is_conversation_member()`. Since 0028 it also
+  hides messages from someone the reader blocked (`rls.viewer_blocked()`).
 - No table has insert, update, or delete policies for `anon` or
   `authenticated`. All writes go through the API.
 

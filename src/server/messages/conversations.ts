@@ -16,6 +16,7 @@ import { AppError } from "@/server/errors";
 import { decodeCursor, encodeCursor } from "@/server/http/cursor";
 import { asksForContact } from "@/server/messages/contactInfo";
 import { pageOfMessages, toMessage } from "@/server/messages/messages";
+import { assertCanContact, notBlockedBy } from "@/server/safety/blocks";
 import { findVisibleUserId } from "@/server/users/profile";
 import { toUserSummary } from "@/server/users/summary";
 
@@ -28,7 +29,8 @@ import { toUserSummary } from "@/server/users/summary";
 //   a trade with (CHAT-06).
 // - Declining is silent: the sender keeps seeing "waiting", and can ask
 //   again 7 days after their last request.
-// TODO(Phase 5): refuse when either person blocked the other.
+// - Blocks (SAFE-02): no messages across a block, either way; the blocker's
+//   lists leave out the person they blocked.
 
 type ConversationRow = typeof conversations.$inferSelect;
 
@@ -102,6 +104,7 @@ async function admitSender(tx: Tx, c: ConversationRow, senderId: string): Promis
 }
 
 async function send(tx: Tx, c: ConversationRow, sender: SessionUser, body: string) {
+  await assertCanContact(tx, sender.id, otherOf(c, sender.id));
   const status = await admitSender(tx, c, sender.id);
   const reRequest = c.status === "declined" && status === "requested";
   const [conversation] = await tx
@@ -213,7 +216,9 @@ export async function listConversations(viewerId: string, query: ConversationsQu
       : or(eq(conversations.status, "accepted"), eq(conversations.startedBy, viewerId));
 
   const cursor = decodeCursor(query.cursor);
-  const conditions: (SQL | undefined)[] = [mine, box];
+  // SAFE-02: conversations with someone the viewer blocked leave their lists.
+  const other = sql`case when ${conversations.userAId} = ${viewerId} then ${conversations.userBId} else ${conversations.userAId} end`;
+  const conditions: (SQL | undefined)[] = [mine, box, notBlockedBy(viewerId, other)];
   if (cursor) {
     conditions.push(
       sql`(${conversations.lastMessageAt}, ${conversations.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`,

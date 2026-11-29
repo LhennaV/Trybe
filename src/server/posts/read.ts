@@ -8,6 +8,7 @@ import { AppError } from "@/server/errors";
 import { decodeCursor, encodeCursor } from "@/server/http/cursor";
 import { loadItems } from "@/server/items/read";
 import { toPhoto } from "@/server/photos/photos";
+import { notBlockedBy, notBlockedOrMutedBy } from "@/server/safety/blocks";
 import { toUserSummary } from "@/server/users/summary";
 
 // Reading posts: feed cards and post details (TRD section 8.4).
@@ -62,14 +63,15 @@ export async function loadPostCards(ids: string[], viewerId: string | null): Pro
   return ids.flatMap((id) => byId.get(id) ?? []);
 }
 
-// GET /api/posts/:id. Hidden posts and posts by suspended people are 404.
+// GET /api/posts/:id. Hidden posts, posts by suspended people, and posts by
+// someone the viewer blocked (SAFE-02) are 404.
 export async function getPostDetail(postId: string, viewerId: string | null): Promise<PostDetail> {
   const db = getDb();
   const [row] = await db
     .select({ post: posts })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.userId))
-    .where(and(eq(posts.id, postId), visible))
+    .where(and(eq(posts.id, postId), visible, notBlockedBy(viewerId, posts.userId)))
     .limit(1);
   if (!row) throw new AppError("NOT_FOUND", "We couldn't find that post.");
 
@@ -96,12 +98,14 @@ export async function getPostDetail(postId: string, viewerId: string | null): Pr
 // GET /api/feed?hobby=&cursor=&limit= (POST-05). Newest first. The cursor is
 // the last post's exact (created_at, id), so new posts arriving at the top
 // never shift later pages: no repeats, no gaps.
+// People the viewer blocked or muted are left out (SAFE-02, SAFE-03).
 export async function listFeed(query: FeedQuery, viewerId: string | null): Promise<Page<PostCard>> {
-  if (!query.hobby) return pageOfPosts([], query, viewerId);
+  const hidden = notBlockedOrMutedBy(viewerId, posts.userId);
+  if (!query.hobby) return pageOfPosts([hidden], query, viewerId);
 
   const [hobby] = await getDb().select({ id: hobbies.id }).from(hobbies).where(eq(hobbies.slug, query.hobby)).limit(1);
   if (!hobby) return { items: [], nextCursor: null };
-  return pageOfPosts([eq(posts.hobbyId, hobby.id)], query, viewerId);
+  return pageOfPosts([hidden, eq(posts.hobbyId, hobby.id)], query, viewerId);
 }
 
 // GET /api/users/:handle/posts?cursor=&limit= (PROF-03). The profile's posts
@@ -111,7 +115,8 @@ export async function listUserPosts(
   query: PageQuery,
   viewerId: string | null,
 ): Promise<Page<PostCard>> {
-  return pageOfPosts([eq(posts.userId, userId)], query, viewerId);
+  // Empty for someone the viewer blocked (SAFE-02). Muting only affects the feed.
+  return pageOfPosts([eq(posts.userId, userId), notBlockedBy(viewerId, posts.userId)], query, viewerId);
 }
 
 // One page of visible posts, newest first, for the feed and profiles.

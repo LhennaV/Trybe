@@ -12,6 +12,20 @@ How versions work (details in the README, "Versions and releases"):
 
 ## [Unreleased]
 
+### Added
+
+- Rate limits on every API route, tighter for log in, sign up, posts, trade
+  proposals, messages, and reports. Too many requests get a friendly 429 with
+  a "try again in" time.
+- Clean up: accounts never verified are deleted after 7 days, and audit
+  history after a year.
+- Report people, posts, trades, reviews, and messages (`/api/reports`), with
+  "Also block". Cancelling a trade because they didn't show up files a report.
+- Block and mute (`/api/users/:handle/block` and `/mute`). Blocking is quiet:
+  you stop seeing their posts, gear, and messages, neither of you can message
+  or trade with the other, and your active trades with them are cancelled.
+  Muting just takes their posts out of your feed.
+
 ## [0.5.0] - 2026-11-24
 
 ### Added

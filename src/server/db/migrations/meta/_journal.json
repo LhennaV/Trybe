@@ -183,6 +183,27 @@
       "when": 1795532792607,
       "tag": "0025_notifications_and_jobs",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1795939536016,
+      "tag": "0026_rate_limits",
+      "breakpoints": true
+    },
+    {
+      "idx": 27,
+      "version": "7",
+      "when": 1795940669689,
+      "tag": "0027_reports_blocks_mutes",
+      "breakpoints": true
+    },
+    {
+      "idx": 28,
+      "version": "7",
+      "when": 1795940672224,
+      "tag": "0028_safety_functions",
+      "breakpoints": true
     }
   ]
 }

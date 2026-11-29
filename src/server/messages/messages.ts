@@ -9,6 +9,7 @@ import { withActor, type Tx } from "@/server/db/withActor";
 import { AppError } from "@/server/errors";
 import { decodeCursor, encodeCursor } from "@/server/http/cursor";
 import { asksForContact } from "@/server/messages/contactInfo";
+import { assertCanContact, notBlockedBy } from "@/server/safety/blocks";
 
 // A trade's chat (CHAT-01, TRD section 12). The server writes every message,
 // so the checks below always run; the two people read new ones live through
@@ -23,7 +24,11 @@ const OPEN = new Set(["pending", "accepted"]);
 
 async function findTrade(db: Tx | ReturnType<typeof getDb>, viewerId: string, tradeId: string) {
   const [trade] = await db
-    .select({ id: trades.id, status: trades.status })
+    .select({
+      id: trades.id,
+      status: trades.status,
+      otherId: sql<string | null>`case when ${trades.initiatorId} = ${viewerId} then ${trades.recipientId} else ${trades.initiatorId} end`,
+    })
     .from(trades)
     .where(
       and(eq(trades.id, tradeId), sql`${viewerId}::uuid in (${trades.initiatorId}, ${trades.recipientId})`),
@@ -44,11 +49,12 @@ export function toMessage(row: MessageRow, viewerId: string): Message {
 
 // POST /api/trades/:id/messages (CHAT-01, CHAT-04). The message is sent even
 // when it asks for contact details; asksForContact tells the app to show the
-// warning. TODO(Phase 5): refuse when either person blocked the other.
-// TODO(CHAT-02): first contact goes to Requests, per message_permission.
+// warning. No messages across a block, either way (SAFE-02). Requests and
+// message_permission apply to conversations outside trades (CHAT-02).
 export async function sendMessage(user: SessionUser, tradeId: string, input: SendMessage): Promise<Message> {
   return withActor(user.id, async (tx) => {
     const trade = await findTrade(tx, user.id, tradeId);
+    await assertCanContact(tx, user.id, trade.otherId);
     if (!OPEN.has(trade.status)) {
       throw new AppError("TRADE_NOT_PENDING", "This trade is closed, so its chat is read only.");
     }
@@ -79,7 +85,8 @@ export async function listMessages(viewerId: string, tradeId: string, query: Pag
 export async function pageOfMessages(thread: SQL, viewerId: string, query: PageQuery): Promise<Page<Message>> {
   const db = getDb();
   const cursor = decodeCursor(query.cursor);
-  const conditions: SQL[] = [thread];
+  // SAFE-02: someone who blocked a person doesn't see their messages.
+  const conditions: SQL[] = [thread, notBlockedBy(viewerId, messages.senderId)];
   if (cursor) {
     conditions.push(sql`(${messages.createdAt}, ${messages.id}) < (${cursor.at}::timestamptz, ${cursor.id}::uuid)`);
   }
