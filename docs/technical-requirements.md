@@ -491,7 +491,7 @@ GET    /api/users/:handle/items?cursor=      profile gear tab: up for trade and 
 GET    /api/users/:handle/reviews?cursor=   reviews tab: shown ratings only (RATE-02), newest first
 GET    /api/me
 PATCH  /api/me
-DELETE /api/me
+DELETE /api/me                          { confirm: "DELETE" }; deletes the account for good (DEL-01, DEL-03)
 
 Trades
 POST   /api/trades                   propose; the other person owns wantItemIds. Returns the trade (201)

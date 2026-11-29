@@ -419,7 +419,12 @@ use the app safely.
     reviews on a profile.
 - [ ] **[BE]** Admin role and admin-only endpoints
 - [ ] **[BE]** Admin can hide content and suspend accounts (SAFE-05)
-- [ ] **[BE]** Account deletion: cancel active trades, delete data (DEL-01, DEL-03)
+- [x] **[BE]** Account deletion: cancel active trades, delete data (DEL-01, DEL-03)
+  - Done 2026-11-29 (migration 0029): `DELETE /api/me` with `{ confirm: "DELETE" }` runs
+    `app.account_delete` in one transaction (cancel active trades, delete their chat messages,
+    delete the account and everything that cascades, strip them from the audit log), then deletes
+    their Storage files. Trades, ratings they wrote, and reports they filed stay as "Deleted user".
+    The public page (DEL-02) signs in on the website and calls the same endpoint.
 - [x] **[BE]** Rate limits on every API route, tighter on sign up, log in, posts, proposals,
       messages, reports. Pick the shared store first (TRD section 21)
   - Done 2026-11-29: every route goes through `checkRateLimit` in `handleRoute`. Postgres store
