@@ -437,12 +437,14 @@ use the app safely.
   - Done 2026-11-29: every route goes through `checkRateLimit` in `handleRoute`. Postgres store
     for now (migration 0026), swappable for Upstash Redis in one file. Limits in TRD section 21.
 - [ ] **[BE]** Security review against TRD section 14
-- [ ] **[BE]** Purge jobs needed before launch (`docs/database.md` sections 8 and 9): enable
+- [x] **[BE]** Purge jobs needed before launch (`docs/database.md` sections 8 and 9): enable
       pg_cron, `users_purge_unverified`, `audit_log_purge`, and orphan photo cleanup.
       The other jobs come with the features they clean up after.
   - 2026-11-29 (migration 0026): `users_purge_unverified` (daily), `audit_log_purge` (weekly),
     and `rate_limits_purge` (hourly) are scheduled; pg_cron has been on since 0014. Left: orphan
     photo cleanup (a Vercel Cron route using the Storage API; SQL can't delete Storage files).
+  - Done 2026-11-30: `GET /api/cron/orphan-photos`, daily at 19:45 UTC from `vercel.json`,
+    behind `CRON_SECRET`. Deletes unused photo rows and stray files older than 24 hours.
 - [ ] **[BE]** Index check before launch (`docs/database.md` section 6.3): no unused
       indexes, no foreign keys without an index
 - [x] **[FE]** Report flow from profiles, posts, trades, reviews, messages

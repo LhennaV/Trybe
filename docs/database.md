@@ -548,16 +548,27 @@ Paths: `users/<user id>/avatar-<uuid>.webp` for profile photos.
 
 **Orphan photo cleanup** runs as a server job (Vercel Cron calling an API
 route) using the Supabase Storage API. Deleting rows from `storage.objects`
-with SQL does not delete the actual files. ⏳ Built with post photos (Phase 2).
+with SQL does not delete the actual files. ✅ Built 2026-11-30:
+`GET /api/cron/orphan-photos` (`src/server/uploads/orphans.ts`), scheduled in
+`vercel.json`, protected by `CRON_SECRET`.
 
 - **Schedule:** daily at 19:45 UTC, after the database jobs.
-- **Orphan:** a file in the `photos` bucket older than 24 hours that no row
-  points at (`users.photo_url`, and later `item_photos` and `post_photos`).
+- **Orphans, two kinds, both older than 24 hours:**
+  1. A `photos` row no `item_photos` or `post_photos` row uses (uploaded and
+     never posted, or left when a post or item was deleted). The row is
+     deleted first (`for update skip locked`, so a photo being attached right
+     now is skipped), then its two files.
+  2. A file in the bucket that no `photos.path`, `photos.thumb_path`, or
+     `users.photo_url` points at. Found by reading `storage.objects`, deleted
+     through the Storage API.
   The 24 hours give an upload time to be saved before it counts as unused.
 - **Why it's needed:** replacing or removing a profile photo deletes the old
   file right away, but a failed request or a deleted account can still leave
   files behind. `on delete cascade` removes rows, never files.
-- Batches of 100 files, safe to run twice, like the database jobs.
+- Batches of 100, at most 20 batches per run, safe to run twice, like the
+  database jobs. A file delete that fails is picked up by the next run.
+- Vercel Cron runs only on production deployments. To run it by hand:
+  `curl -H "Authorization: Bearer $CRON_SECRET" https://<site>/api/cron/orphan-photos`.
 
 ## 9. Data retention and purging
 

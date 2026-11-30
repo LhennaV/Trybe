@@ -12,6 +12,10 @@ How versions work (details in the README, "Versions and releases"):
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-11-30
+
+Phase 5 backend: safety, moderation, and clean up.
+
 ### Added
 
 - Rate limits on every API route, tighter for log in, sign up, posts, trade
@@ -31,6 +35,9 @@ How versions work (details in the README, "Versions and releases"):
   cancelled first, then your profile, posts, gear, photos, messages, and
   conversations are deleted. Trades and ratings stay for the other person as
   "Deleted user".
+- Clean up of unused photos: photos uploaded but never posted, and stray
+  files nothing points at, are deleted daily once they're a day old
+  (`/api/cron/orphan-photos`, run by Vercel Cron).
 
 ## [0.5.0] - 2026-11-24
 

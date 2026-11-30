@@ -69,7 +69,8 @@ export const RATE_LIMIT_RULES: Rule[] = [
   { name: "reports", method: "POST", path: /^\/api\/reports$/, limit: 20, windowSeconds: 24 * 60 * 60, by: "session" },
 ];
 
-const EXEMPT = new Set(["/api/health"]);
+// Health checks, and cron jobs (only Vercel Cron, behind CRON_SECRET).
+const EXEMPT = new Set(["/api/health", "/api/cron/orphan-photos"]);
 
 export class RateLimitError extends AppError {
   readonly retryAfterSeconds: number;
