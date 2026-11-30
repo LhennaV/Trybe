@@ -239,9 +239,10 @@ it("allows only one of accept and cancel to win", async () => {
 - ✅ Suspended accounts are hidden from public profiles.
 - ⏳ Every new write endpoint returns 401 when logged out.
 - ⏳ Users cannot edit or delete other users' posts or items.
-- ⏳ Blocked users cannot message, propose trades, or see the blocker's posts (SAFE-02).
+- ✅ Blocked users cannot message or propose trades, and the blocker stops seeing their things (SAFE-02, `security/safety.test.ts`).
 - ⏳ Suspended users cannot post, message, or trade.
-- ⏳ Admin endpoints reject non-admins.
+- ✅ Admin endpoints are a 404 for non-admins (`security/admin.test.ts`).
+- ✅ Cron routes are a 404 without `CRON_SECRET`, or when it isn't set (`uploads/orphan-photos.test.ts`).
 
 ### 7.4 Row Level Security ✅ (extend with every new table)
 
@@ -267,7 +268,7 @@ and logged in, exactly like a browser:
 | Auth             | Verification is copied to the profile; unverified log in is refused  | ✅     |
 | Audit trail      | Profile edits record who made them                                   | ✅     |
 | Items            | Reserved and traded items can't be edited or deleted (ITEM-04, ITEM-05) | ✅     |
-| Items            | Reserved and traded items can't be offered in new trades            | ⏳ Phase 3 |
+| Items            | Reserved and traded items can't be offered in new trades            | ✅     |
 | Items            | An edit changes only the fields sent (no reset to defaults)          | ✅     |
 | Photos           | A photo can only be attached once, and only by its owner             | ✅     |
 | Posts            | "For trade" is derived from tagged items (POST-02); max 6 photos     | ✅     |
@@ -275,10 +276,11 @@ and logged in, exactly like a browser:
 | Feed             | Hidden posts and suspended authors are left out                      | ✅     |
 | Images           | Uploaded photos have no EXIF or GPS data; wrong file types rejected  | ✅     |
 | Images           | Profile photo upload, replace, and delete against real storage       | ✅     |
+| Photos           | Orphan cleanup deletes old unused photos and stray files, keeps the rest | ✅     |
 | Brand            | Logo files in `src/shared/brand.ts` exist and have the sizes written there | ✅ |
-| Chat             | Contact info warning triggers on phone numbers (CHAT-04)             | ⏳     |
-| Ratings          | One per rater per trade; hidden until both rate or 7 days pass       | ⏳     |
-| Account deletion | Active trades cancelled, reserved items freed, data removed          | ⏳     |
+| Chat             | Contact info warning triggers on phone numbers (CHAT-04)             | ✅     |
+| Ratings          | One per rater per trade; hidden until both rate or 7 days pass       | ✅     |
+| Account deletion | Active trades cancelled, reserved items freed, data removed          | ✅     |
 | Validation       | Each Zod contract accepts valid data and rejects bad data            | ✅     |
 
 ## 8. End-to-end flows

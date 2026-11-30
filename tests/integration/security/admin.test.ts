@@ -92,7 +92,16 @@ describe("the report queue (SAFE-04)", () => {
     const first = await fileReport(a, "post", target, c.id);
     const second = await fileReport(b, "post", target, c.id);
 
-    const items = pageSchema(adminReportSchema).parse((await queue(admin)).body.data).items;
+    // Reports from earlier runs stay in the local DB, so read every page.
+    const items = [];
+    let cursor: string | null = null;
+    do {
+      const path: string = `/api/admin/reports?status=open&limit=50${cursor ? `&cursor=${cursor}` : ""}`;
+      const res = await readJson(await adminReportsRoute(apiRequest(path, { token: admin.token }), undefined));
+      const page = pageSchema(adminReportSchema).parse(res.body.data);
+      items.push(...page.items);
+      cursor = page.nextCursor;
+    } while (cursor);
     const ours = items.filter((r) => r.targetId === target);
     expect(ours.map((r) => r.id)).toEqual([first, second]);
     expect(ours[0]).toMatchObject({ openOnTarget: 2, reporter: { handle: a.handle }, reportedUser: { handle: c.handle } });

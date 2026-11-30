@@ -527,6 +527,9 @@ GET    /api/admin/reports?status=open&cursor=  the report queue, open ones oldes
 POST   /api/admin/reports/:id/resolve      { action: hide | suspend | dismiss }; closes every open report on the same thing
 DELETE /api/admin/users/:handle/suspend    lift a suspension
 
+Cron (Vercel Cron only: "Authorization: Bearer CRON_SECRET", 404 for anything else)
+GET    /api/cron/orphan-photos             daily 19:45 UTC (vercel.json); deletes unused photos and stray files
+
 Other
 GET    /api/hobbies
 GET    /api/meetup-spots?city=            public; active spots, city in any case
@@ -717,6 +720,7 @@ DATABASE_URL                       pooled connection
 DIRECT_DATABASE_URL                for migrations
 TURNSTILE_SECRET_KEY
 NEXT_PUBLIC_TURNSTILE_SITE_KEY
+CRON_SECRET                        server only, Vercel Cron sends it to /api/cron/*
 SENTRY_DSN
 NEXT_PUBLIC_SENTRY_DSN
 SENTRY_ORG                         build only, source map upload
