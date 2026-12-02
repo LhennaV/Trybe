@@ -1,0 +1,3 @@
+CREATE INDEX "idx_posts_hidden_at" ON "posts" USING btree ("hidden_at") WHERE "posts"."hidden_at" is not null;--> statement-breakpoint
+CREATE INDEX "idx_reports_open_target" ON "reports" USING btree ("target_type","target_id") WHERE "reports"."status" = 'open';--> statement-breakpoint
+CREATE INDEX "idx_reports_closed_resolved_at" ON "reports" USING btree ("resolved_at") WHERE "reports"."status" <> 'open';

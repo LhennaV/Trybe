@@ -24,12 +24,24 @@ export function createAnonClient() {
   return createClient(url, key, { auth: NO_SESSION });
 }
 
+// Session cookies (TRD section 14): HttpOnly so page scripts can never read
+// the session, Secure in production (localhost is plain http), SameSite=Lax
+// so other sites can't send them with their own POSTs. Nothing in the browser
+// reads these: the API does all Supabase calls for the website.
+const SESSION_COOKIE_OPTIONS = {
+  path: "/",
+  httpOnly: true,
+  secure: process.env.NODE_ENV === "production",
+  sameSite: "lax",
+} as const;
+
 // Reads and writes the web session cookies. Only works inside a route
 // handler or server function, where Next lets us set cookies.
 export async function createCookieClient() {
   const { url, key } = publicEnv();
   const store = await cookies();
   return createServerClient(url, key, {
+    cookieOptions: SESSION_COOKIE_OPTIONS,
     cookies: {
       getAll: () => store.getAll(),
       setAll: (list) => {

@@ -181,6 +181,10 @@ Only the server connection (`DATABASE_URL`) calls `app` functions.
    an HTTP status.
 6. Do not use `security definer` unless there is a written reason in the
    migration.
+7. Functions in `app` are not executable by `anon` or `authenticated`
+   (migration 0033, with default privileges so new ones start closed). Only
+   the server and pg_cron, as `postgres`, call them. Helpers a policy needs
+   go in the `rls` schema instead.
 
 ### 5.3 Error codes
 
@@ -354,6 +358,7 @@ export async function acceptTrade(tradeId: string, actorId: string) {
 | posts             | `idx_posts_feed (created_at desc, id desc) where hidden_at is null`             | Feed with cursor pagination    |
 | posts             | `idx_posts_user_id_created_at (user_id, created_at desc)`                       | Profile posts tab              |
 | posts             | `idx_posts_hobby_id (hobby_id)`                                                  | Restrict check on hobby delete |
+| posts             | `idx_posts_hidden_at (hidden_at) where hidden_at is not null`                    | `posts_purge_hidden` (0032)    |
 | post_photos       | `uq_post_photos_photo_id`, `uq_post_photos_post_id_position`                    | One post per photo, photo order |
 | post_items        | `uq_post_items_post_id_item_id`                                                  | Tag an item once per post      |
 | posts             | `idx_posts_hobby_feed (hobby_id, created_at desc, id desc) where hidden_at is null` | Feed filtered by hobby (replaces post_hobbies) |
@@ -378,7 +383,9 @@ export async function acceptTrade(tradeId: string, actorId: string) {
 | ratings           | `idx_ratings_ratee_id_visible (ratee_id) where visible_at is not null`          | Reviews on a profile           |
 | ratings           | `idx_ratings_hidden_created_at (created_at) where visible_at is null`           | Rating reveal job              |
 | ratings           | `idx_ratings_ratee_id`, `idx_ratings_rater_id`                                    | Foreign key checks (section 6.1 rule 9) |
-| reports           | `idx_reports_open (created_at) where status = 'open'`                           | Admin queue                    |
+| reports           | `idx_reports_status_created_at (status, created_at)`                             | Admin queue, oldest first      |
+| reports           | `idx_reports_open_target (target_type, target_id) where status = 'open'`         | Open reports on one thing: queue count, resolve all (0032) |
+| reports           | `idx_reports_closed_resolved_at (resolved_at) where status <> 'open'`            | `reports_purge` (0032)         |
 | blocks            | `uq_blocks_blocker_id_blocked_id`                                               | Block lookups                  |
 | blocks            | `idx_blocks_blocked_id (blocked_id)`                                            | "Who blocked me" filtering     |
 | notifications     | `idx_notifications_user_id_created_at (user_id, created_at desc)`               | Notification list              |
@@ -399,6 +406,23 @@ search design is decided.
 ### 6.3 Checking indexes
 
 Once a month, and before launch, run these in the Supabase SQL Editor.
+
+**Pre-launch check, 2026-12-02** (local stack, all 33 migrations):
+
+- No foreign key without an index, no index that is a prefix of another.
+- The hot queries (feed, hobby feed, profile posts, chats, trade chat,
+  trades list, notifications and unread count, reviews, admin queue, my
+  items) each have an index that fits, checked with `explain` and
+  `set enable_seqscan = off`.
+- Three were missing and were added in migration 0032: `posts_purge_hidden`
+  and `reports_purge` scanned whole tables, and the open-reports count read
+  the whole unique index.
+- `users_purge_unverified` reads `auth.users`, which Supabase manages; no
+  index is added there.
+- The unused-index query only means something with real traffic: on test
+  data Postgres prefers whole-table reads, so almost every index shows 0
+  scans. Run it on production about a month after launch, and drop nothing
+  that backs a foreign key or a unique rule.
 
 Indexes never used since the last stats reset (candidates to drop, after
 checking they aren't unique constraints doing their job):

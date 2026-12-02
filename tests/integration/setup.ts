@@ -21,6 +21,8 @@ for (const key of ["DATABASE_URL", "NEXT_PUBLIC_SUPABASE_URL"]) {
 // that behave the same for our code: connection() does nothing, and cookies()
 // is an in-memory jar the test can inspect.
 const cookieJar = vi.hoisted(() => new Map<string, string>());
+// The options each cookie was last set with (HttpOnly, SameSite, ...).
+const cookieOptions = vi.hoisted(() => new Map<string, Record<string, unknown>>());
 
 vi.mock("next/server", async (importOriginal) => ({
   ...(await importOriginal<typeof import("next/server")>()),
@@ -31,9 +33,13 @@ vi.mock("next/headers", () => ({
   cookies: async () => ({
     getAll: () => [...cookieJar].map(([name, value]) => ({ name, value })),
     get: (name: string) => (cookieJar.has(name) ? { name, value: cookieJar.get(name) } : undefined),
-    set: (name: string, value: string) => void cookieJar.set(name, value),
+    set: (name: string, value: string, options: Record<string, unknown> = {}) => {
+      cookieJar.set(name, value);
+      cookieOptions.set(name, options);
+    },
     delete: (name: string) => void cookieJar.delete(name),
   }),
 }));
 
 (globalThis as { testCookieJar?: Map<string, string> }).testCookieJar = cookieJar;
+(globalThis as { testCookieOptions?: Map<string, Record<string, unknown>> }).testCookieOptions = cookieOptions;

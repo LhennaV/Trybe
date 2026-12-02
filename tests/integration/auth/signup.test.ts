@@ -6,6 +6,7 @@ import {
   adminClient,
   anonClient,
   cookieJar,
+  cookieOptions,
   createUser,
   deleteUsers,
   testSql,
@@ -98,6 +99,13 @@ describe("verification and log in (AUTH-05, AUTH-06)", () => {
     const session = await logIn({ email: user.email, password: PASSWORD });
     expect(session).toEqual({ id: user.id, email: user.email, emailVerified: true });
     expect(cookieJar().size).toBeGreaterThan(0);
+
+    // TRD section 14: page scripts can't read the session, other sites can't
+    // send it with their POSTs. Secure is on in production only (plain http
+    // on localhost).
+    for (const name of cookieJar().keys()) {
+      expect(cookieOptions().get(name), name).toMatchObject({ httpOnly: true, sameSite: "lax", path: "/" });
+    }
   });
 
   it("sends an invalid or used link to the login page", async () => {

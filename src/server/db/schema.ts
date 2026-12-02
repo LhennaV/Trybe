@@ -355,6 +355,8 @@ export const posts = pgTable(
     index("idx_posts_user_id_created_at").on(t.userId, t.createdAt.desc()),
     // The hobby key, for the restrict check (the feed index is partial).
     index("idx_posts_hobby_id").on(t.hobbyId),
+    // posts_purge_hidden: hidden posts older than 90 days. Only hidden rows.
+    index("idx_posts_hidden_at").on(t.hiddenAt).where(sql`${t.hiddenAt} is not null`),
     check("ck_posts_title_length", sql`char_length(${t.title}) between 1 and ${num(POST_TITLE_MAX)}`),
     check("ck_posts_caption_length", sql`char_length(${t.caption}) <= ${num(POST_CAPTION_MAX)}`),
   ],
@@ -828,6 +830,12 @@ export const reports = pgTable(
     index("idx_reports_reporter_id").on(t.reporterId),
     index("idx_reports_target_user_id").on(t.targetUserId),
     index("idx_reports_resolved_by").on(t.resolvedBy),
+    // Open reports on one thing: the queue's count, and resolving them all at once.
+    index("idx_reports_open_target")
+      .on(t.targetType, t.targetId)
+      .where(sql`${t.status} = 'open'`),
+    // reports_purge: closed reports older than a year.
+    index("idx_reports_closed_resolved_at").on(t.resolvedAt).where(sql`${t.status} <> 'open'`),
     check("ck_reports_target_type", sql`${t.targetType} in (${inList(REPORT_TARGETS)})`),
     check("ck_reports_reason", sql`${t.reason} in (${inList(REPORT_REASONS)})`),
     check("ck_reports_status", sql`${t.status} in (${inList(REPORT_STATUSES)})`),

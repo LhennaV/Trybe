@@ -644,6 +644,33 @@ If a check fails because something changed, return `409`.
 - Reference id: every error response and Sentry event carries a request id
   (**Proposed**), so a user's bug report can be matched to the logs.
 
+### Security review, 2026-12-02 (before launch)
+
+Checked against the list above. ✅ holds, 🔧 fixed in this review, ⏳ open.
+
+| Area | Result |
+| ---- | ------ |
+| Secrets | ✅ Only `.env.example` is tracked; no keys in the repo. The service role key is read only in `src/server/auth/supabase.ts` (`server-only`). No client component imports `src/server/`. |
+| RLS | ✅ Every public table has RLS; only `messages` has a policy. `app.audit_log` and `app.rate_limit_hits` live in `app`, which browser roles can't use. Now checked by a test that fails if a new table lacks RLS. |
+| Database functions | 🔧 `app.*` functions were executable by everyone (Postgres default), though unreachable. Migration 0033 revokes it, also for future functions. All security definer functions set `search_path`. |
+| Input | ✅ Every body schema is `z.strictObject` (unknown fields rejected); ids go through `idParam`; handles through `handleSchema`. |
+| Authorization | ✅ Every write route calls `requireUser`, `requireActiveUser`, or `requireAdmin`; cron routes need `CRON_SECRET`. Routes without auth are public on purpose (auth, health, hobbies, categories, meetup spots, reviews, public profiles and posts). |
+| Cookies | 🔧 Session cookies were readable by page scripts (`@supabase/ssr` defaults to `httpOnly: false`) and not Secure. Now HttpOnly, SameSite=Lax, and Secure in production (`src/server/auth/supabase.ts`), with a test. |
+| Headers | 🔧 None were set. Now on every response: `nosniff`, `Referrer-Policy`, `X-Frame-Options: DENY` and `frame-ancestors 'none'`, HSTS, `Permissions-Policy`, and no `X-Powered-By` (`next.config.ts`, with a test). |
+| Raw HTML | ✅ The only `dangerouslySetInnerHTML` is the fixed theme script in `src/app/layout.tsx`, with no user input. |
+| Redirects | ✅ `?next=` goes through `safeNextPath` (same origin only); onboarding uses an allowlist; the email link only redirects to fixed pages. |
+| Rate limits | ✅ Every route (section 21). |
+| Dependencies | 🔧 `pnpm audit`: the one critical (`cross-spawn`, via eslint, dev only) is fixed with a pnpm override. ⏳ 5 moderate remain, all in build or dev tools (Sentry's source map plugin, drizzle-kit), none run on user requests: clear them when those packages update. |
+| Turnstile | ⏳ The server passes `captchaToken` to Supabase; it is only enforced once CAPTCHA is turned on in Supabase Auth > Attack Protection, after the widget ships. |
+| Content Security Policy | ⏳ Only `frame-ancestors` for now. A full policy needs entries for Turnstile, Sentry, Supabase, map tiles, and the theme script; start it as report-only before launch. |
+| Request id | ⏳ Still **Proposed**. Adding it to error responses changes the shared error contract, so it needs both owners. |
+| Blocks | ✅ Feed, profiles, posts, items, chats, and trades. ⏳ Search (Phase 6) must use `notBlockedBy` too; the public reviews list doesn't filter blocks yet. |
+
+Note for the web chat (CHAT-05): with HttpOnly cookies, browser code can't
+read the session, so Supabase Realtime in the browser will need its access
+token from the API (for example a small endpoint that returns the current
+access token). Decide this together before building the web chat screen.
+
 ## 15. Privacy and compliance
 
 ### Google Play
