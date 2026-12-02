@@ -445,8 +445,11 @@ use the app safely.
     photo cleanup (a Vercel Cron route using the Storage API; SQL can't delete Storage files).
   - Done 2026-11-30: `GET /api/cron/orphan-photos`, daily at 19:45 UTC from `vercel.json`,
     behind `CRON_SECRET`. Deletes unused photo rows and stray files older than 24 hours.
-- [ ] **[BE]** Index check before launch (`docs/database.md` section 6.3): no unused
+- [x] **[BE]** Index check before launch (`docs/database.md` section 6.3): no unused
       indexes, no foreign keys without an index
+  - Done 2026-12-02: no FK without an index, nothing redundant, hot queries checked with
+    `explain`. Migration 0032 adds three partial indexes (two purge jobs, open reports per
+    target). Unused-index check moves to a month after launch, on production traffic.
 - [x] **[FE]** Report flow from profiles, posts, trades, reviews, messages
 - [x] **[FE]** Block and mute from profile menu; blocked users list in settings
 - [x] **[FE]** Simple admin page for the report queue (SAFE-04)

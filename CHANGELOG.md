@@ -12,6 +12,12 @@ How versions work (details in the README, "Versions and releases"):
 
 ## [Unreleased]
 
+### Changed
+
+- Pre-launch index check: three small indexes so the daily clean up of
+  hidden posts and old reports, and the admin report queue, don't read whole
+  tables (migration 0032).
+
 ## [0.6.0] - 2026-11-30
 
 Phase 5 backend: safety, moderation, and clean up.
