@@ -181,6 +181,10 @@ Only the server connection (`DATABASE_URL`) calls `app` functions.
    an HTTP status.
 6. Do not use `security definer` unless there is a written reason in the
    migration.
+7. Functions in `app` are not executable by `anon` or `authenticated`
+   (migration 0033, with default privileges so new ones start closed). Only
+   the server and pg_cron, as `postgres`, call them. Helpers a policy needs
+   go in the `rls` schema instead.
 
 ### 5.3 Error codes
 

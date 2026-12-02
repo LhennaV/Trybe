@@ -436,7 +436,11 @@ use the app safely.
       messages, reports. Pick the shared store first (TRD section 21)
   - Done 2026-11-29: every route goes through `checkRateLimit` in `handleRoute`. Postgres store
     for now (migration 0026), swappable for Upstash Redis in one file. Limits in TRD section 21.
-- [ ] **[BE]** Security review against TRD section 14
+- [x] **[BE]** Security review against TRD section 14
+  - Done 2026-12-02 (results table in TRD section 14): HttpOnly and Secure session cookies,
+    security headers, `app` functions closed to browser roles (migration 0033), critical
+    audit fix. Open: full CSP (report-only first), request id, Turnstile enforcement, block
+    filter for search and reviews.
 - [x] **[BE]** Purge jobs needed before launch (`docs/database.md` sections 8 and 9): enable
       pg_cron, `users_purge_unverified`, `audit_log_purge`, and orphan photo cleanup.
       The other jobs come with the features they clean up after.

@@ -4,3 +4,8 @@ allowBuilds:
   unrs-resolver: false
   # Downloads the Supabase CLI binary used by the local test database.
   supabase: true
+
+# Security fixes for packages other packages depend on (pnpm audit, 2026-12-02).
+# cross-spawn: critical advisory, pulled in by eslint (dev only).
+overrides:
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0

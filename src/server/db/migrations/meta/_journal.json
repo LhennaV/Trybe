@@ -232,6 +232,13 @@
       "when": 1796219768487,
       "tag": "0032_purge_and_report_indexes",
       "breakpoints": true
+    },
+    {
+      "idx": 33,
+      "version": "7",
+      "when": 1796220499771,
+      "tag": "0033_revoke_app_function_execute",
+      "breakpoints": true
     }
   ]
 }

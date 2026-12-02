@@ -1,4 +1,4 @@
-# Changelog
+`# Changelog
 
 What changed in each version of Trybe, in plain words. Newest first.
 
@@ -11,6 +11,14 @@ How versions work (details in the README, "Versions and releases"):
   merge commit gets a git tag (`v0.2.0`).
 
 ## [Unreleased]
+
+### Security
+
+- Pre-launch security review (TRD section 14). Session cookies are now
+  HttpOnly and Secure, so page scripts can't read them. Every response sends
+  security headers (no framing by other sites, HTTPS only, no content type
+  guessing). Database functions can't be run by browser roles (migration
+  0033). Fixed a critical advisory in a dev tool (`cross-spawn`).
 
 ### Changed
 

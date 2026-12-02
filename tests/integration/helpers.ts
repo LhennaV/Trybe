@@ -74,6 +74,11 @@ export function cookieJar() {
   return (globalThis as { testCookieJar?: Map<string, string> }).testCookieJar!;
 }
 
+// The options each cookie in the jar was set with.
+export function cookieOptions() {
+  return (globalThis as { testCookieOptions?: Map<string, Record<string, unknown>> }).testCookieOptions!;
+}
+
 // Builds a request for a route handler.
 export function apiRequest(path: string, init: { method?: string; token?: string; body?: unknown } = {}) {
   const headers: Record<string, string> = {};
