@@ -458,6 +458,7 @@ POST   /api/auth/signup
 POST   /api/auth/login
 POST   /api/auth/logout                  cookies (website) or Bearer (app)
 POST   /api/auth/token                   app log in: returns the session instead of cookies
+GET    /api/auth/realtime-token          website: access token for Realtime chat (cookies only)
 POST   /api/auth/password/forgot
 POST   /api/auth/password
 POST   /api/auth/verify/resend
@@ -668,8 +669,13 @@ Checked against the list above. ✅ holds, 🔧 fixed in this review, ⏳ open.
 
 Note for the web chat (CHAT-05): with HttpOnly cookies, browser code can't
 read the session, so Supabase Realtime in the browser will need its access
-token from the API (for example a small endpoint that returns the current
-access token). Decide this together before building the web chat screen.
+token from the API. Built 2026-12-07: `GET /api/auth/realtime-token`
+(cookies only, `Cache-Control: no-store`) checks the session with Supabase Auth,
+refreshes it if needed, and returns `{ accessToken, expiresAt }`. The web chat
+calls `supabase.realtime.setAuth(accessToken)` and fetches a new one before
+`expiresAt`. RLS still limits the token to the person's own trade messages.
+Trade-off: a script running on our page could read the token too, but it could
+already call the API as the person, so this adds no new access.
 
 ## 15. Privacy and compliance
 

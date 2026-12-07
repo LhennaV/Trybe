@@ -1,11 +1,17 @@
 import "server-only";
-import { isAuthApiError, isAuthSessionMissingError, type EmailOtpType } from "@supabase/supabase-js";
+import {
+  isAuthApiError,
+  isAuthRetryableFetchError,
+  isAuthSessionMissingError,
+  type EmailOtpType,
+} from "@supabase/supabase-js";
 import { eq } from "drizzle-orm";
 import {
   AUTH_REDIRECTS,
   type AuthSession,
   type EmailRequest,
   type LogIn,
+  type RealtimeToken,
   type SignUp,
   type TokenLogIn,
 } from "@/shared/contracts/auth";
@@ -94,6 +100,25 @@ export async function logInForToken(input: TokenLogIn): Promise<AuthSession> {
       refreshToken: session.refresh_token,
       expiresAt: new Date((session.expires_at ?? 0) * 1000).toISOString(),
     },
+  };
+}
+
+// The website's current access token, for Supabase Realtime in the browser
+// (CHAT-05). getUser() checks the cookie session with Supabase Auth first (and
+// refreshes it, writing new cookies), so a deleted or banned account gets
+// UNAUTHENTICATED, never a token. Cookies only: a Bearer client already has it.
+export async function getRealtimeToken(): Promise<RealtimeToken> {
+  const supabase = await createCookieClient();
+  const { data: userData, error: userError } = await supabase.auth.getUser();
+  // A Supabase outage is a real error, not a logout (same rule as session.ts).
+  if (isAuthRetryableFetchError(userError) || (isAuthApiError(userError) && userError.status >= 500)) throw userError;
+  if (userError || !userData.user) throw new AppError("UNAUTHENTICATED");
+
+  const { data } = await supabase.auth.getSession();
+  if (!data.session) throw new AppError("UNAUTHENTICATED");
+  return {
+    accessToken: data.session.access_token,
+    expiresAt: new Date((data.session.expires_at ?? 0) * 1000).toISOString(),
   };
 }
 

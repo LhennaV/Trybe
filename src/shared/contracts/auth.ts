@@ -156,6 +156,17 @@ export const authSessionSchema = z.object({
 });
 export type AuthSession = z.infer<typeof authSessionSchema>;
 
+// GET /api/auth/realtime-token. Website only (the app already holds its
+// token). The session cookies are HttpOnly, so the browser asks the API for
+// the current access token and hands it to supabase.realtime.setAuth() for
+// chat (CHAT-05). Fetch it again shortly before expiresAt. RLS still decides
+// what the token can read: only the person's own trade messages.
+export const realtimeTokenSchema = z.object({
+  accessToken: z.string(),
+  expiresAt: z.iso.datetime({ offset: true }),
+});
+export type RealtimeToken = z.infer<typeof realtimeTokenSchema>;
+
 // ---------------------------------------------------------------------------
 // Email links
 // ---------------------------------------------------------------------------
