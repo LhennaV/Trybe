@@ -94,3 +94,14 @@ test("forgot password: email link, new password, log in with it", async ({ page 
   const newLogin = await page.request.post("/api/auth/login", { data: { email: user.email, password: newPassword } });
   expect(newLogin.status()).toBe(200);
 });
+
+test("login and sign up link to each other", async ({ page }) => {
+  await page.goto("/login");
+  await expect(page.getByRole("heading", { name: "Welcome back!" })).toBeVisible();
+  await page.getByRole("link", { name: "Create an account" }).click();
+  await expect(page).toHaveURL(/\/signup/);
+
+  await expect(page.getByRole("heading", { name: "Join the Trybe" })).toBeVisible();
+  await page.getByRole("link", { name: "Log in" }).click();
+  await expect(page).toHaveURL(/\/login/);
+});
