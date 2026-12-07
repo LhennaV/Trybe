@@ -373,6 +373,9 @@ Goal: a trade can go all the way from offer to rating.
     `notifications_purge` daily jobs. Left: push (NOTIF-02, Phase 6).
 - [ ] **[FE]** Chat screen with Supabase Realtime subscription (CHAT-05)
   - Chat UI done on sample messages. Left: the Realtime subscription and the send endpoint.
+  - Backend for it done 2026-12-07: `GET /api/auth/realtime-token` returns the cookie session's
+    `{ accessToken, expiresAt }` (cookies are HttpOnly). Pass it to `supabase.realtime.setAuth()`
+    and fetch it again before `expiresAt`. Contract: `realtimeTokenSchema` in `src/shared/contracts/auth.ts`.
 - [x] **[FE]** Requests tab with "Reply" or "Accept chat" wording (CHAT-03)
 - [x] **[FE]** Contact info warning banner
   - Done in the browser while typing. Left: also show the server's CHAT-04 result.

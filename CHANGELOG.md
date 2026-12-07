@@ -12,6 +12,11 @@ How versions work (details in the README, "Versions and releases"):
 
 ## [Unreleased]
 
+### Added
+
+- `GET /api/auth/realtime-token`: gives the website its access token for
+  live chat (Supabase Realtime), since the session cookies are HttpOnly now.
+
 ### Security
 
 - Pre-launch security review (TRD section 14). Session cookies are now
