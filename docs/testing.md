@@ -285,6 +285,7 @@ and logged in, exactly like a browser:
 | Ratings          | One per rater per trade; hidden until both rate or 7 days pass       | ✅     |
 | Account deletion | Active trades cancelled, reserved items freed, data removed          | ✅     |
 | Validation       | Each Zod contract accepts valid data and rejects bad data            | ✅     |
+| Search           | Ranking, parts of words and typos, filters, paging, wildcards as text, hidden, suspended, and blocked left out | ✅ |
 
 ## 8. End-to-end flows
 
