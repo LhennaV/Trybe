@@ -343,6 +343,9 @@ export async function acceptTrade(tradeId: string, actorId: string) {
 | ----------------- | ------------------------------------------------------------------------------- | ------------------------------ |
 | users             | `uq_users_handle (handle)`                                                      | Profile by handle              |
 | users             | `idx_users_city (city)`                                                         | "Near you"                     |
+| users             | `idx_users_handle_trgm`, `idx_users_display_name_trgm` (GIN, trigram)            | Search people (0034)           |
+| posts             | `idx_posts_title_trgm`, `idx_posts_caption_trgm` (GIN, trigram)                  | Search posts (0034)            |
+| items             | `idx_items_name_trgm (name)` (GIN, trigram)                                      | Search by tagged gear (0034)   |
 | hobbies           | `uq_hobbies_slug (slug)`                                                        | Hobby by slug, seed upsert     |
 | user_hobbies      | `uq_user_hobbies_user_id_hobby_id`                                              | One row per hobby per user     |
 | user_hobbies      | `idx_user_hobbies_hobby_id (hobby_id)`                                          | Users by hobby, matches        |
@@ -394,6 +397,11 @@ export async function acceptTrade(tradeId: string, actorId: string) {
 | audit_log         | `idx_audit_log_table_record (table_name, record_id)`                            | History of one record          |
 | audit_log         | `idx_audit_log_actor_id (actor_id)`                                             | Actions by a user              |
 | audit_log         | `idx_audit_log_changed_at (changed_at)`                                         | Purge job                      |
+
+Trigram indexes need the `pg_trgm` extension, which migration 0034 installs
+in the `extensions` schema (Supabase's place for extensions). Queries name
+its operators in full (`operator(extensions.<%)`) so they work whatever the
+search path is.
 
 **Built so far (2026-11-13):** every index above except the ones for tables
 not built yet (trades, messages, ratings, reports, blocks, notifications).

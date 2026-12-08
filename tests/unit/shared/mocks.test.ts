@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hobbySchema } from "@/shared/contracts/hobbies";
 import { categorySchema, itemSchema } from "@/shared/contracts/items";
 import { postCardSchema, postDetailSchema } from "@/shared/contracts/posts";
+import { searchResultSchema } from "@/shared/contracts/search";
 import { messageSchema, tradeDetailSchema } from "@/shared/contracts/trades";
 import { meSchema, userSummarySchema } from "@/shared/contracts/users";
 import * as mocks from "@/shared/mocks";
@@ -18,6 +19,7 @@ describe("mock data matches the contracts", () => {
     ["items", Object.values(mocks.MOCK_ITEMS), itemSchema],
     ["post details", Object.values(mocks.MOCK_POST_DETAILS), postDetailSchema],
     ["feed", mocks.MOCK_FEED, postCardSchema],
+    ["search", [mocks.MOCK_SEARCH], searchResultSchema],
     ["trades", [mocks.MOCK_TRADE_PENDING, mocks.MOCK_TRADE_ACCEPTED], tradeDetailSchema],
     ["messages", mocks.MOCK_MESSAGES, messageSchema],
   ] as const;

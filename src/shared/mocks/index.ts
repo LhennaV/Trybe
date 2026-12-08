@@ -10,6 +10,7 @@ import type { Hobby } from "@/shared/contracts/hobbies";
 import type { Category, Item } from "@/shared/contracts/items";
 import type { Photo } from "@/shared/contracts/photos";
 import { postCardSchema, type PostCard, type PostDetail } from "@/shared/contracts/posts";
+import type { SearchResult } from "@/shared/contracts/search";
 import type { Message, TradeDetail, TradeOffer } from "@/shared/contracts/trades";
 import type { Me, UserSummary } from "@/shared/contracts/users";
 
@@ -209,6 +210,12 @@ export const MOCK_POST_DETAILS = {
 // GET /api/feed, newest first. Parsing with the card schema drops the
 // detail-only fields (caption, photos, items, updatedAt).
 export const MOCK_FEED: PostCard[] = Object.values(MOCK_POST_DETAILS).map((post) => postCardSchema.parse(post));
+
+// GET /api/search?q=storm (first page): matching people, then post cards.
+export const MOCK_SEARCH: SearchResult = {
+  people: [MOCK_USERS.storm],
+  posts: { items: MOCK_FEED.slice(0, 2), nextCursor: null },
+};
 
 // ---------------------------------------------------------------------------
 // Trades (seen as Storm)

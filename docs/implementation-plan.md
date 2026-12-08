@@ -491,7 +491,10 @@ Runs during the closed test.
 
 ### Tasks
 
-- [ ] **[BE]** Search endpoint for posts, items, people (EXP-02)
+- [x] **[BE]** Search endpoint for posts, items, people (EXP-02)
+  - Done 2026-12-08: `GET /api/search` with trigram matching (migration 0034), people + posts,
+    best match then newest, hobby and trade/inspo filters, blocked authors left out.
+    Contract `src/shared/contracts/search.ts` and `MOCK_SEARCH` need Lhenna's OK.
 - [ ] **[BE]** Hobby counts and "near you" by city (EXP-01, EXP-03)
 - [ ] **[BE]** Web push notifications (NOTIF-02)
 - [ ] **[BE]** Sitemap, robots.txt, metadata for public pages

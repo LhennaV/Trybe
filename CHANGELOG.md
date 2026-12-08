@@ -16,6 +16,10 @@ How versions work (details in the README, "Versions and releases"):
 
 - `GET /api/auth/realtime-token`: gives the website its access token for
   live chat (Supabase Realtime), since the session cookies are HttpOnly now.
+- Search (`GET /api/search`): find people and posts by keyword, including
+  part of a word or a small typo ("potery" finds pottery). Posts match on
+  title, tagged gear, hobby, or caption, best match first; filter by hobby
+  and by for trade or inspiration. Posts from people you blocked stay out.
 
 ### Security
 

@@ -537,7 +537,8 @@ GET    /api/meetup-spots?city=            public; active spots, city in any case
 GET    /api/notifications?cursor=            mine, newest first (NOTIF-01)
 GET    /api/notifications/unread             { count } for the bell badge
 POST   /api/notifications/read               { ids } or {} for all; returns the new { count }
-GET    /api/search?q=
+GET    /api/search?q=&hobby=&show=&cursor=  public (EXP-02); { people (up to 5, first page only), posts: page of cards }
+                                     q: 2 to 60 characters, or none to browse; hobby: slugs, repeatable; show: trade | inspo
 ```
 
 ## 11. Trade state machine
@@ -665,7 +666,7 @@ Checked against the list above. ✅ holds, 🔧 fixed in this review, ⏳ open.
 | Turnstile | ⏳ The server passes `captchaToken` to Supabase; it is only enforced once CAPTCHA is turned on in Supabase Auth > Attack Protection, after the widget ships. |
 | Content Security Policy | ⏳ Only `frame-ancestors` for now. A full policy needs entries for Turnstile, Sentry, Supabase, map tiles, and the theme script; start it as report-only before launch. |
 | Request id | ⏳ Still **Proposed**. Adding it to error responses changes the shared error contract, so it needs both owners. |
-| Blocks | ✅ Feed, profiles, posts, items, chats, and trades. ⏳ Search (Phase 6) must use `notBlockedBy` too; the public reviews list doesn't filter blocks yet. |
+| Blocks | ✅ Feed, profiles, posts, items, chats, trades, and search (2026-12-08). ⏳ The public reviews list doesn't filter blocks yet. |
 
 Note for the web chat (CHAT-05): with HttpOnly cookies, browser code can't
 read the session, so Supabase Realtime in the browser will need its access
@@ -826,6 +827,7 @@ Check current pricing before paying. Prices change.
 | "Other" hobby in onboarding      | **Decided 2026-11-10:** saved as a hobby request, not shown on the profile; popular ones are added to the list | Both    |
 | Branch protection on `main`      | **Decided 2026-11-10:** off. Merge only when CI is green (docs/testing.md section 10) | Both    |
 | Post and trade details           | **Decided 2026-11-08:** one hobby per post; offers need an item on both sides (no cash-only); fixed rating tags (`RATING_TAGS` in `src/shared/contracts/trades.ts`); item condition "worn" shows as "Well loved" | Both    |
+| Search (EXP-02) | **Decided 2026-12-08 (Tristan):** trigram matching (pg_trgm, migration 0034) so parts of words and small typos match in English and Taglish. One endpoint returns up to 5 people (handle or display name, exact handle first) and a page of posts. A post matches on title, tagged gear names, hobby name, or caption, weighted 1.0, 0.8, 0.7, 0.5; best match first, then newest, with a cursor on (score, date, id). Gear is found through the posts it's in. Blocked authors' posts are left out for the blocker; blocked people still show in the people list (so they can be unblocked); muted people show normally | Tristan |
 | Blocking and muting (SAFE-02, SAFE-03) | **Decided 2026-11-29 (Tristan):** blocking is one way and silent. If A blocks B, A no longer sees B's posts, photos, gear, or messages and can't message or trade with B until unblocking; B's profile still opens for A with only "You blocked @B" and Unblock (search still finds B). B is never told: B still sees A's public profile and posts, but messaging or proposing to A gets a plain "can't right now". Blocking cancels their active trades as withdrawn by A. Muting only hides B's posts from A's feed | Both    |
 | Message requests (CHAT-02)       | **Decided 2026-11-23 (Tristan and Lhenna), built the same day:** people can message without a trade, one conversation per pair (new `conversations` table; trade chats stay inside trades). Someone you have no completed trade with lands in Requests and can send one message until you "Accept chat". "Traded only" refuses messages from them (403) but still allows trade proposals. Decline is silent; they can ask again after 7 days (block to stop for good, Phase 5). Trade proposals always go to Trades, not Requests | Both    |
 | Who can message by default       | **Decided 2026-11-05:** anyone via Requests (`message_permission` default `anyone`); users can switch to traded-only | Both    |
