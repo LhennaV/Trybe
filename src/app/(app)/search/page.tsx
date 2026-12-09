@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { CaretLeft } from "@phosphor-icons/react/dist/ssr";
 import FeedGrid from "@/components/feed/FeedGrid";
 import FeedSearch from "@/components/feed/FeedSearch";
-import { SAMPLE_POSTS } from "@/components/feed/samplePosts";
+import { SAMPLE_POSTS, toSampleCard } from "@/components/feed/samplePosts";
 import Avatar from "@/components/ui/Avatar";
 import IconButton from "@/components/ui/IconButton";
 
@@ -16,7 +16,8 @@ export const metadata: Metadata = {
 
 type Params = Record<string, string | string[] | undefined>;
 
-const list = (value: string | string[] | undefined) => (Array.isArray(value) ? value : value ? [value] : []);
+const list = (value: string | string[] | undefined) =>
+  Array.isArray(value) ? value : value ? [value] : [];
 
 // Search results (EXP-02). Filters the sample posts for now; the search
 // endpoint handles text, hobby, condition, distance, and sort later.
@@ -46,10 +47,16 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
       (show !== "inspo" || !post.upForTrade),
   );
   const people = needle
-    ? [...new Set(SAMPLE_POSTS.map((post) => post.authorHandle))].filter((handle) => handle.includes(needle))
+    ? [...new Set(SAMPLE_POSTS.map((post) => post.authorHandle))].filter(
+        (handle) => handle.includes(needle),
+      )
     : [];
 
-  const label = q ? `"${q}"` : hobbies.length > 0 ? hobbies.join(", ") : "Everything";
+  const label = q
+    ? `"${q}"`
+    : hobbies.length > 0
+      ? hobbies.join(", ")
+      : "Everything";
 
   return (
     <div className="flex flex-col gap-3.5">
@@ -72,7 +79,9 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
                   className="flex items-center gap-2.5 rounded-card border-[1.5px] border-line bg-surface-white px-3 py-2.5"
                 >
                   <Avatar name={handle} size={36} />
-                  <span className="text-body-s font-bold text-ink-900">@{handle}</span>
+                  <span className="text-body-s font-bold text-ink-900">
+                    @{handle}
+                  </span>
                 </Link>
               </li>
             ))}
@@ -85,7 +94,7 @@ async function Results({ searchParams }: { searchParams: Promise<Params> }) {
           {posts.length} {posts.length === 1 ? "post" : "posts"}
         </h2>
         {posts.length > 0 ? (
-          <FeedGrid posts={posts} />
+          <FeedGrid posts={posts.map(toSampleCard)} />
         ) : (
           <p className="rounded-card border-[1.5px] border-dashed border-line px-4 py-8 text-center text-body-s text-ink-600">
             Nothing matches yet. Try another word, or fewer filters.

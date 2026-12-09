@@ -1,3 +1,5 @@
+import type { CardPost } from "./PostCard";
+
 export type FeedPost = {
   id: string;
   title: string;
@@ -68,3 +70,29 @@ export const SAMPLE_POSTS: FeedPost[] = [
     upForTrade: true,
   },
 ];
+
+// Card shape for screens still on sample posts (search, saved, sample
+// profiles), until their own endpoints are wired. No photo, no likes.
+export function toSampleCard(post: FeedPost): CardPost {
+  return {
+    id: post.id,
+    title: post.title,
+    author: {
+      id: post.authorHandle,
+      handle: post.authorHandle,
+      displayName: post.authorHandle,
+      photoUrl: null,
+      city: null,
+      isNewTrader: false,
+      rating: null,
+      tradeCount: 0,
+    },
+    hobby: { id: post.hobby, name: post.hobby, slug: post.hobby.toLowerCase() },
+    cover: null,
+    upForTrade: post.upForTrade,
+    likeCount: 0,
+    likedByMe: false,
+    savedByMe: false,
+    createdAt: new Date(0).toISOString(),
+  };
+}

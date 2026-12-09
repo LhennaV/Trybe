@@ -40,6 +40,27 @@ Tags: **[BE]** Tristan, **[FE]** Lhenna, **[Both]** together.
 | M     | Mobile app (Expo)                 | TBD    | Not started |
 | 7     | Play Store launch                 | TBD    | Not started |
 
+### Wiring the website to the API (started 2026-12-09)
+
+Most web screens were built on sample data. Tristan is wiring them to the
+existing endpoints on the `frontend` branch, with Lhenna's OK: one batch per
+commit, plan notes updated in the same commit ("Wired 2026-12-09" under each task).
+
+- [x] 1. Feed, post detail, likes, saves (`8708ed8`)
+- [x] 2. New post and add a tool: photo upload, items, posts (`fcbdf28`)
+- [x] 3. Profile tabs: posts, gear for trade, reviews (`01c302c`)
+- [ ] 4. Trades: inbox, propose, trade detail, counter, accept, decline, cancel
+- [ ] 5. Chat (Realtime via `/api/auth/realtime-token`), requests, meetup, check-in, rate
+- [ ] 6. Notifications: bell badge and list
+- [ ] 7. Safety: report, block, mute, blocked list, delete account, admin queue
+- [ ] 8. Search, Explore, and Saved. Needs backend first: a saved posts list, hobby counts
+      and "near you" (EXP-01, EXP-03)
+- [ ] Later backend gaps: notification settings (NOTIF-03), change email and password
+      while logged in (AUTH-07)
+
+Open decision: a public past trades list on profiles ("Trades" tab in Figma).
+It has no endpoint and would show who traded with whom (see Phase 1, PROF-03).
+
 ## Timeline shape
 
 ```
@@ -174,6 +195,11 @@ profile.
   - Both real (PR #29): other people's profiles read `getPublicProfile`. The posts and gear
     tabs are empty until `GET /api/users/:handle/posts` exists (added to Phase 2 below);
     trade history and reviews come with Phases 3 and 4.
+  - Tabs wired 2026-12-09: both profiles show Posts, For trade, and Reviews from
+    `/api/users/:handle/posts`, `/items`, and `/reviews`, paged. Open decision: a public past
+    trades list ("Trades" tab in Figma) has no endpoint and would show who traded with whom, so
+    it's left out for now; the trade count stays in the trust stats. Sample profiles keep their
+    sample tabs until search and saved are wired.
 - [x] **[FE]** Edit profile (PROF-06)
   - Saves name, handle, bio, city, and the profile photo (with crop). Log out works.
 - [x] **[FE]** Settings screen layout (SET-01), links can be placeholders
@@ -220,17 +246,24 @@ Goal: users can add gear, post what they made, and browse a feed.
 - [x] **[BE]** Hide blocked and muted users' posts in the feed (ready for Phase 5 tables)
   - Done 2026-11-29 with the Phase 5 blocks and mutes (`notBlockedOrMutedBy` in `listFeed`).
 - [x] **[FE]** New post step 1: pick up to 6 photos, camera
-  - UI done. Left: shrink with `resizeForUpload()` and upload to `POST /api/photos`.
+  - Wired 2026-12-09: photos are shrunk with `resizeForUpload()` and uploaded to `POST /api/photos`
+    when the post is shared (not on pick), in order, cover first.
 - [x] **[FE]** New post step 2: title, caption, hobby, tools used
-  - UI done on a sample hobby list. Left: `GET /api/hobbies` and save with `POST /api/posts`.
+  - Wired 2026-12-09: `GET /api/hobbies`, saved with `POST /api/posts`, then opens the new post.
+    A failed share can be retried without uploading or creating anything twice.
 - [x] **[FE]** Add a tool sheet: photo, name, category, condition, up for trade, looking for
-  - UI done on sample categories. Left: `GET /api/categories?hobby=` and `POST /api/items`.
+  - Wired 2026-12-09: `GET /api/categories?hobby=` for the post's hobby (picked first), photo
+    required, `POST /api/items` on share. Not built: tagging gear you already own (not in the plan).
 - [x] **[FE]** Feed: hobby chips, Pinterest-style grid, "Up for trade" badge (POST-03)
-  - UI done on `samplePosts`. Left: `GET /api/feed` with the hobby filter and cursor paging.
+  - Wired 2026-12-09 (Tristan, with Lhenna's OK): `GET /api/feed` with hobby chips (your hobbies
+    when logged in, every hobby when not) and cursor paging on scroll. The signed-in "near you"
+    banner is hidden until EXP-03 exists.
 - [x] **[FE]** Post detail with tools list; "Propose a trade" only on for-trade posts (POST-04)
-  - UI done on sample posts. Left: `GET /api/posts/:id`.
+  - Wired 2026-12-09: `GET /api/posts/:id` in the browser (likes, saves, blocks per viewer), photo
+    carousel, real tools. Left: the propose page still reads sample posts (Batch 4, trades).
 - [x] **[FE]** Like and save buttons with 44px tap areas
-  - UI done, local state only. Left: `POST/DELETE /api/posts/:id/like` and `/save`.
+  - Wired 2026-12-09: `POST/DELETE /api/posts/:id/like` and `/save`, optimistic, logged out goes
+    to log in.
 - [x] **[FE]** Empty and loading states for feed and profile tabs
 
 ### Done when
@@ -509,7 +542,7 @@ Runs during the closed test.
   - UI only. Left: save the settings once the endpoint exists.
 - [x] **[FE]** PWA manifest, icons, offline page
 - [x] **[FE]** Unique titles and descriptions for posts and profiles
-  - Profiles use real data. Posts still read sample posts until post detail is wired.
+  - Profiles and posts use real data (posts since 2026-12-09, from `getPostDetail`).
 - [ ] **[Both]** Performance pass against TRD section 16 (the "Speed" row: lazy loading,
       debounced search, caching)
 - [ ] **[Both]** Fix bugs reported by closed test testers

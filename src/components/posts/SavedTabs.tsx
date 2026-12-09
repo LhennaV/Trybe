@@ -2,12 +2,18 @@
 
 import { useState } from "react";
 import FeedGrid from "@/components/feed/FeedGrid";
-import type { FeedPost } from "@/components/feed/samplePosts";
+import { toSampleCard, type FeedPost } from "@/components/feed/samplePosts";
 import SegmentedControl from "@/components/ui/SegmentedControl";
 import ToolRow from "@/components/ui/ToolRow";
 import type { ToolItem } from "./samplePostDetails";
 
-export default function SavedTabs({ posts, tools }: { posts: FeedPost[]; tools: ToolItem[] }) {
+export default function SavedTabs({
+  posts,
+  tools,
+}: {
+  posts: FeedPost[];
+  tools: ToolItem[];
+}) {
   const [tab, setTab] = useState<"posts" | "tools">("posts");
 
   return (
@@ -29,7 +35,7 @@ export default function SavedTabs({ posts, tools }: { posts: FeedPost[]; tools: 
             <h2 className="text-title-m text-ink-900">All saved posts</h2>
             <p className="ml-auto text-caption text-ink-400">Newest first</p>
           </div>
-          <FeedGrid posts={posts} />
+          <FeedGrid posts={posts.map(toSampleCard)} />
         </>
       ) : (
         // Two columns of tool rows on desktop so they don't stretch across the screen.

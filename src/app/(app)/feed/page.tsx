@@ -3,7 +3,6 @@ import AuthSwitch from "@/components/auth/AuthSwitch";
 import FeedHeader from "@/components/feed/FeedHeader";
 import HobbyFilter from "@/components/feed/HobbyFilter";
 import MatchBanner from "@/components/feed/MatchBanner";
-import { SAMPLE_POSTS } from "@/components/feed/samplePosts";
 import NotificationBell from "@/components/notifications/NotificationBell";
 
 export const metadata: Metadata = {
@@ -22,15 +21,10 @@ export default function FeedPage() {
         </div>
         <NotificationBell className="hidden lg:block" />
       </div>
-      <HobbyFilter posts={SAMPLE_POSTS}>
+      <HobbyFilter>
+        {/* Logged out only. The signed-in "matches near you" banner comes back
+            once the "near you" endpoint exists (EXP-03). */}
         <AuthSwitch
-          signedIn={
-            <MatchBanner
-              title="3 pottery setups up for trade near you"
-              subtitle='Matches "Pottery", a hobby you want to try'
-              href="/search?hobby=Pottery&show=trade"
-            />
-          }
           signedOut={
             <MatchBanner
               title="Spot something you'd swap for?"

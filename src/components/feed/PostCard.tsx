@@ -1,27 +1,39 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowsLeftRight, Camera } from "@phosphor-icons/react/dist/ssr";
+import type { Photo } from "@/shared/contracts/photos";
+import type { PostCard as PostCardData } from "@/shared/contracts/posts";
 import Avatar from "@/components/ui/Avatar";
 import LikeButton from "./LikeButton";
-import type { FeedPost } from "./samplePosts";
+
+// A card from the API (GET /api/feed and friends). The cover is optional only
+// for screens still on sample posts, which have no photos.
+export type CardPost = Omit<PostCardData, "cover"> & { cover: Photo | null };
 
 // Photo boxes keep the Figma proportions (174px wide, 236px or 168px tall)
-// so the layout doesn't jump while images load.
+// so the layout doesn't jump while images load. Portrait photos get the tall box.
 const photoAspect = {
   tall: "aspect-[174/236]",
   short: "aspect-[174/168]",
 };
 
-export default function PostCard({ post }: { post: FeedPost }) {
+function shapeOf(cover: Photo | null): keyof typeof photoAspect {
+  return cover && cover.height > cover.width * 1.15 ? "tall" : "short";
+}
+
+export default function PostCard({ post }: { post: CardPost }) {
   return (
     <article className="flex flex-col gap-2">
-      <Link href={`/posts/${post.id}`} className="flex flex-col gap-2 rounded-photo">
+      <Link
+        href={`/posts/${post.id}`}
+        className="flex flex-col gap-2 rounded-photo"
+      >
         <div
-          className={`relative w-full overflow-hidden rounded-photo bg-brand-box-soft ${photoAspect[post.photoShape]}`}
+          className={`relative w-full overflow-hidden rounded-photo bg-brand-box-soft ${photoAspect[shapeOf(post.cover)]}`}
         >
-          {post.photoUrl ? (
+          {post.cover ? (
             <Image
-              src={post.photoUrl}
+              src={post.cover.url}
               alt={post.title}
               fill
               sizes="(min-width: 1024px) 20vw, (min-width: 768px) 33vw, 50vw"
@@ -46,11 +58,20 @@ export default function PostCard({ post }: { post: FeedPost }) {
       </Link>
 
       <div className="flex items-center gap-1.5">
-        <Avatar name={post.authorHandle} size={20} />
+        <Avatar
+          name={post.author.handle}
+          src={post.author.photoUrl}
+          size={20}
+        />
         <span className="min-w-0 flex-1 truncate text-caption text-ink-600">
-          @{post.authorHandle}
+          @{post.author.handle}
         </span>
-        <LikeButton postTitle={post.title} />
+        <LikeButton
+          postId={post.id}
+          postTitle={post.title}
+          liked={post.likedByMe}
+          likeCount={post.likeCount}
+        />
       </div>
     </article>
   );

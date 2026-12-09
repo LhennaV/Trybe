@@ -13,12 +13,18 @@ import RedirectIfMe from "@/components/profile/RedirectIfMe";
 import { getSampleProfile, SAMPLE_PROFILE_HANDLES, type PastTrade } from "@/components/profile/sampleProfiles";
 import { timeOnTrybe } from "@/components/profile/timeOnTrybe";
 import TrustStats, { type TrustProfile } from "@/components/profile/TrustStats";
-import type { FeedPost } from "@/components/feed/samplePosts";
+import UserGearTab from "@/components/profile/UserGearTab";
+import UserPostsTab from "@/components/profile/UserPostsTab";
+import UserReviewsTab from "@/components/profile/UserReviewsTab";
+import { toSampleCard, type FeedPost } from "@/components/feed/samplePosts";
 import IconButton from "@/components/ui/IconButton";
 import { AppError } from "@/server/errors";
 import { getPublicProfile } from "@/server/users/profile";
 
 type ViewProfile = {
+  // Sample profiles (from links on screens still on sample data) keep their
+  // sample tabs; real ones load their tabs from the API.
+  sample: boolean;
   header: HeaderProfile;
   trust: TrustProfile;
   hobbies: string[];
@@ -28,7 +34,7 @@ type ViewProfile = {
 
 // Someone else's profile (PROF-03), from getPublicProfile (the same data as
 // GET /api/users/:handle). Cached per request, so the metadata and the page
-// share one database read. Past trades and posts have no API yet.
+// share one database read. The tabs load in the browser (posts, gear, reviews).
 //
 // The sample feed still links to sample people (@kiln.and.co...). Until the
 // feed is real, those handles fall back to their sample profile instead of 404.
@@ -38,6 +44,7 @@ const loadProfile = cache(async (handle: string): Promise<ViewProfile | null> =>
   try {
     const profile = await getPublicProfile(handle);
     return {
+      sample: false,
       // Email verification isn't part of the public profile, so it isn't shown.
       header: { ...profile, emailVerified: false, completedTrades: profile.tradeCount },
       trust: { ...profile, timeOnTrybe: timeOnTrybe(profile.memberSince) },
@@ -50,7 +57,7 @@ const loadProfile = cache(async (handle: string): Promise<ViewProfile | null> =>
   }
 
   const sample = getSampleProfile(handle);
-  return sample ? { header: sample, trust: sample, hobbies: sample.hobbies, pastTrades: sample.pastTrades, posts: sample.posts } : null;
+  return sample ? { sample: true, header: sample, trust: sample, hobbies: sample.hobbies, pastTrades: sample.pastTrades, posts: sample.posts } : null;
 });
 
 // Next needs at least one known handle to build the page shell. Real handles
@@ -129,33 +136,58 @@ async function UserProfile({ params }: { params: Promise<{ handle: string }> }) 
         </div>
 
         <ProfileTabs
-          tabs={[
-            {
-              id: "trades",
-              label: `Trades · ${profile.trust.tradeCount}`,
-              content:
-                profile.pastTrades.length > 0 ? (
-                  profile.pastTrades.map((trade) => <PastTradeRow key={trade.id} trade={trade} />)
-                ) : (
-                  <EmptyTab>No finished trades yet.</EmptyTab>
-                ),
-            },
-            {
-              id: "posts",
-              label: `Posts · ${profile.posts.length}`,
-              content:
-                profile.posts.length > 0 ? (
-                  <FeedGrid posts={profile.posts} />
-                ) : (
-                  <EmptyTab>Nothing posted yet.</EmptyTab>
-                ),
-            },
-            {
-              id: "reviews",
-              label: "Reviews",
-              content: <EmptyTab>Reviews show up here once both sides rate a trade.</EmptyTab>,
-            },
-          ]}
+          tabs={
+            profile.sample
+              ? [
+                  {
+                    id: "trades",
+                    label: `Trades · ${profile.trust.tradeCount}`,
+                    content:
+                      profile.pastTrades.length > 0 ? (
+                        profile.pastTrades.map((trade) => <PastTradeRow key={trade.id} trade={trade} />)
+                      ) : (
+                        <EmptyTab>No finished trades yet.</EmptyTab>
+                      ),
+                  },
+                  {
+                    id: "posts",
+                    label: `Posts · ${profile.posts.length}`,
+                    content:
+                      profile.posts.length > 0 ? (
+                        <FeedGrid posts={profile.posts.map(toSampleCard)} />
+                      ) : (
+                        <EmptyTab>Nothing posted yet.</EmptyTab>
+                      ),
+                  },
+                  {
+                    id: "reviews",
+                    label: "Reviews",
+                    content: <EmptyTab>Reviews show up here once both sides rate a trade.</EmptyTab>,
+                  },
+                ]
+              : [
+                  {
+                    id: "posts",
+                    label: "Posts",
+                    content: <UserPostsTab handle={profile.header.handle} empty="Nothing posted yet." />,
+                  },
+                  {
+                    id: "for-trade",
+                    label: "For trade",
+                    content: <UserGearTab handle={profile.header.handle} empty="No gear up for trade right now." />,
+                  },
+                  {
+                    id: "reviews",
+                    label: `Reviews · ${profile.trust.reviewCount}`,
+                    content: (
+                      <UserReviewsTab
+                        handle={profile.header.handle}
+                        empty="Reviews show up here once both sides rate a trade."
+                      />
+                    ),
+                  },
+                ]
+          }
         />
       </div>
     </div>
