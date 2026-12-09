@@ -226,11 +226,15 @@ Goal: users can add gear, post what they made, and browse a feed.
 - [x] **[FE]** Add a tool sheet: photo, name, category, condition, up for trade, looking for
   - UI done on sample categories. Left: `GET /api/categories?hobby=` and `POST /api/items`.
 - [x] **[FE]** Feed: hobby chips, Pinterest-style grid, "Up for trade" badge (POST-03)
-  - UI done on `samplePosts`. Left: `GET /api/feed` with the hobby filter and cursor paging.
+  - Wired 2026-12-09 (Tristan, with Lhenna's OK): `GET /api/feed` with hobby chips (your hobbies
+    when logged in, every hobby when not) and cursor paging on scroll. The signed-in "near you"
+    banner is hidden until EXP-03 exists.
 - [x] **[FE]** Post detail with tools list; "Propose a trade" only on for-trade posts (POST-04)
-  - UI done on sample posts. Left: `GET /api/posts/:id`.
+  - Wired 2026-12-09: `GET /api/posts/:id` in the browser (likes, saves, blocks per viewer), photo
+    carousel, real tools. Left: the propose page still reads sample posts (Batch 4, trades).
 - [x] **[FE]** Like and save buttons with 44px tap areas
-  - UI done, local state only. Left: `POST/DELETE /api/posts/:id/like` and `/save`.
+  - Wired 2026-12-09: `POST/DELETE /api/posts/:id/like` and `/save`, optimistic, logged out goes
+    to log in.
 - [x] **[FE]** Empty and loading states for feed and profile tabs
 
 ### Done when
@@ -509,7 +513,7 @@ Runs during the closed test.
   - UI only. Left: save the settings once the endpoint exists.
 - [x] **[FE]** PWA manifest, icons, offline page
 - [x] **[FE]** Unique titles and descriptions for posts and profiles
-  - Profiles use real data. Posts still read sample posts until post detail is wired.
+  - Profiles and posts use real data (posts since 2026-12-09, from `getPostDetail`).
 - [ ] **[Both]** Performance pass against TRD section 16 (the "Speed" row: lazy loading,
       debounced search, caching)
 - [ ] **[Both]** Fix bugs reported by closed test testers

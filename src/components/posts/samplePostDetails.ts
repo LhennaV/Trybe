@@ -7,6 +7,8 @@ export type ToolItem = {
   category: string;
   upForTrade: boolean;
   lookingFor?: string;
+  // The item's first photo, small. Sample tools have none.
+  thumbUrl?: string | null;
 };
 
 export type PostDetail = {

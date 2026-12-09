@@ -13,7 +13,7 @@ import RedirectIfMe from "@/components/profile/RedirectIfMe";
 import { getSampleProfile, SAMPLE_PROFILE_HANDLES, type PastTrade } from "@/components/profile/sampleProfiles";
 import { timeOnTrybe } from "@/components/profile/timeOnTrybe";
 import TrustStats, { type TrustProfile } from "@/components/profile/TrustStats";
-import type { FeedPost } from "@/components/feed/samplePosts";
+import { toSampleCard, type FeedPost } from "@/components/feed/samplePosts";
 import IconButton from "@/components/ui/IconButton";
 import { AppError } from "@/server/errors";
 import { getPublicProfile } from "@/server/users/profile";
@@ -145,7 +145,7 @@ async function UserProfile({ params }: { params: Promise<{ handle: string }> }) 
               label: `Posts · ${profile.posts.length}`,
               content:
                 profile.posts.length > 0 ? (
-                  <FeedGrid posts={profile.posts} />
+                  <FeedGrid posts={profile.posts.map(toSampleCard)} />
                 ) : (
                   <EmptyTab>Nothing posted yet.</EmptyTab>
                 ),
