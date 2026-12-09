@@ -40,6 +40,27 @@ Tags: **[BE]** Tristan, **[FE]** Lhenna, **[Both]** together.
 | M     | Mobile app (Expo)                 | TBD    | Not started |
 | 7     | Play Store launch                 | TBD    | Not started |
 
+### Wiring the website to the API (started 2026-12-09)
+
+Most web screens were built on sample data. Tristan is wiring them to the
+existing endpoints on the `frontend` branch, with Lhenna's OK: one batch per
+commit, plan notes updated in the same commit ("Wired 2026-12-09" under each task).
+
+- [x] 1. Feed, post detail, likes, saves (`8708ed8`)
+- [x] 2. New post and add a tool: photo upload, items, posts (`fcbdf28`)
+- [x] 3. Profile tabs: posts, gear for trade, reviews (`01c302c`)
+- [ ] 4. Trades: inbox, propose, trade detail, counter, accept, decline, cancel
+- [ ] 5. Chat (Realtime via `/api/auth/realtime-token`), requests, meetup, check-in, rate
+- [ ] 6. Notifications: bell badge and list
+- [ ] 7. Safety: report, block, mute, blocked list, delete account, admin queue
+- [ ] 8. Search, Explore, and Saved. Needs backend first: a saved posts list, hobby counts
+      and "near you" (EXP-01, EXP-03)
+- [ ] Later backend gaps: notification settings (NOTIF-03), change email and password
+      while logged in (AUTH-07)
+
+Open decision: a public past trades list on profiles ("Trades" tab in Figma).
+It has no endpoint and would show who traded with whom (see Phase 1, PROF-03).
+
 ## Timeline shape
 
 ```
