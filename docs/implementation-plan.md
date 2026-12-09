@@ -174,6 +174,11 @@ profile.
   - Both real (PR #29): other people's profiles read `getPublicProfile`. The posts and gear
     tabs are empty until `GET /api/users/:handle/posts` exists (added to Phase 2 below);
     trade history and reviews come with Phases 3 and 4.
+  - Tabs wired 2026-12-09: both profiles show Posts, For trade, and Reviews from
+    `/api/users/:handle/posts`, `/items`, and `/reviews`, paged. Open decision: a public past
+    trades list ("Trades" tab in Figma) has no endpoint and would show who traded with whom, so
+    it's left out for now; the trade count stays in the trust stats. Sample profiles keep their
+    sample tabs until search and saved are wired.
 - [x] **[FE]** Edit profile (PROF-06)
   - Saves name, handle, bio, city, and the profile photo (with crop). Log out works.
 - [x] **[FE]** Settings screen layout (SET-01), links can be placeholders

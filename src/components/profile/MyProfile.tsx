@@ -6,14 +6,17 @@ import { buttonClassName } from "@/components/ui/Button";
 import IconButton from "@/components/ui/IconButton";
 import ProfileHeader from "./ProfileHeader";
 import ProfileSkeleton from "./ProfileSkeleton";
-import ProfileTabs, { EmptyTab } from "./ProfileTabs";
+import ProfileTabs from "./ProfileTabs";
 import ShareProfileButton from "./ShareProfileButton";
 import TrustStats from "./TrustStats";
 import { timeOnTrybe } from "./timeOnTrybe";
 import { loadMe, useMe } from "./useMe";
+import UserGearTab from "./UserGearTab";
+import UserPostsTab from "./UserPostsTab";
+import UserReviewsTab from "./UserReviewsTab";
 
-// Your own profile (PROF-02), from GET /api/me. Posts, gear, and reviews
-// have no API yet (Phase 2 and 4), so their tabs show the empty states.
+// Your own profile (PROF-02), from GET /api/me. The tabs read the same
+// public lists other people see: posts, gear up for trade, and reviews.
 export default function MyProfile() {
   const state = useMe();
 
@@ -77,26 +80,31 @@ export default function MyProfile() {
               id: "posts",
               label: "Posts",
               content: (
-                <EmptyTab>
-                  <span className="flex flex-col items-center gap-3">
-                    Nothing posted yet. Show off something you made!
-                    <Link href="/new" className={buttonClassName({ variant: "secondary" })}>
-                      <Plus size={18} weight="bold" aria-hidden />
-                      New post
-                    </Link>
-                  </span>
-                </EmptyTab>
+                <UserPostsTab
+                  handle={me.handle}
+                  empty={
+                    <span className="flex flex-col items-center gap-3">
+                      Nothing posted yet. Show off something you made!
+                      <Link href="/new" className={buttonClassName({ variant: "secondary" })}>
+                        <Plus size={18} weight="bold" aria-hidden />
+                        New post
+                      </Link>
+                    </span>
+                  }
+                />
               ),
             },
             {
               id: "for-trade",
               label: "For trade",
-              content: <EmptyTab>No gear up for trade yet. Tag your tools in a post to list them.</EmptyTab>,
+              content: (
+                <UserGearTab handle={me.handle} empty="No gear up for trade yet. Tag your tools in a post to list them." />
+              ),
             },
             {
               id: "reviews",
               label: `Reviews · ${me.reviewCount}`,
-              content: <EmptyTab>Reviews show up here after your trades are rated.</EmptyTab>,
+              content: <UserReviewsTab handle={me.handle} empty="Reviews show up here after your trades are rated." />,
             },
           ]}
         />

@@ -25,6 +25,8 @@ How versions work (details in the README, "Versions and releases"):
   their photos and the gear tagged in them.
 - Posting works on the website: photos are shrunk and uploaded, new tools
   are saved as your gear, and you land on your new post.
+- Profiles show real posts, gear up for trade, and reviews, yours and
+  other people's.
 - A friendly 404 page for links that lead nowhere.
 
 ### Security
