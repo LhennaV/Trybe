@@ -220,11 +220,14 @@ Goal: users can add gear, post what they made, and browse a feed.
 - [x] **[BE]** Hide blocked and muted users' posts in the feed (ready for Phase 5 tables)
   - Done 2026-11-29 with the Phase 5 blocks and mutes (`notBlockedOrMutedBy` in `listFeed`).
 - [x] **[FE]** New post step 1: pick up to 6 photos, camera
-  - UI done. Left: shrink with `resizeForUpload()` and upload to `POST /api/photos`.
+  - Wired 2026-12-09: photos are shrunk with `resizeForUpload()` and uploaded to `POST /api/photos`
+    when the post is shared (not on pick), in order, cover first.
 - [x] **[FE]** New post step 2: title, caption, hobby, tools used
-  - UI done on a sample hobby list. Left: `GET /api/hobbies` and save with `POST /api/posts`.
+  - Wired 2026-12-09: `GET /api/hobbies`, saved with `POST /api/posts`, then opens the new post.
+    A failed share can be retried without uploading or creating anything twice.
 - [x] **[FE]** Add a tool sheet: photo, name, category, condition, up for trade, looking for
-  - UI done on sample categories. Left: `GET /api/categories?hobby=` and `POST /api/items`.
+  - Wired 2026-12-09: `GET /api/categories?hobby=` for the post's hobby (picked first), photo
+    required, `POST /api/items` on share. Not built: tagging gear you already own (not in the plan).
 - [x] **[FE]** Feed: hobby chips, Pinterest-style grid, "Up for trade" badge (POST-03)
   - Wired 2026-12-09 (Tristan, with Lhenna's OK): `GET /api/feed` with hobby chips (your hobbies
     when logged in, every hobby when not) and cursor paging on scroll. The signed-in "near you"

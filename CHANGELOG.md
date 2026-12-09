@@ -23,6 +23,8 @@ How versions work (details in the README, "Versions and releases"):
 - The feed, post pages, likes, and saves on the website now use real posts
   instead of sample ones. The feed loads more as you scroll; posts show
   their photos and the gear tagged in them.
+- Posting works on the website: photos are shrunk and uploaded, new tools
+  are saved as your gear, and you land on your new post.
 - A friendly 404 page for links that lead nowhere.
 
 ### Security
