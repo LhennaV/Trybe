@@ -32,16 +32,16 @@ Tagline: "Curiosity killed the cat. Trybe brought it back."
 - Lhenna: design and frontend
 - Tristan: backend
 
-| Path | Owner |
-| --- | --- |
-| `src/app/` (pages, layouts) | Lhenna |
-| `src/app/api/` | Tristan |
-| `src/components/` | Lhenna |
-| `src/styles/`, `src/app/globals.css` | Lhenna |
-| `src/server/` | Tristan |
-| `tests/` | Tristan |
-| `mobile/` (Expo app) | Lhenna |
-| `src/shared/` | Both. Changes need agreement from both. |
+| Path                                 | Owner                                   |
+| ------------------------------------ | --------------------------------------- |
+| `src/app/` (pages, layouts)          | Lhenna                                  |
+| `src/app/api/`                       | Tristan                                 |
+| `src/components/`                    | Lhenna                                  |
+| `src/styles/`, `src/app/globals.css` | Lhenna                                  |
+| `src/server/`                        | Tristan                                 |
+| `tests/`                             | Tristan                                 |
+| `mobile/` (Expo app)                 | Lhenna                                  |
+| `src/shared/`                        | Both. Changes need agreement from both. |
 
 Do not edit files outside the area of the person you are working for unless
 they ask.
@@ -230,3 +230,5 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+## Changes test
